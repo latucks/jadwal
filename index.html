@@ -16,312 +16,235 @@
   <!-- Pustaka untuk unduh PDF instan tanpa dialog print -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-  <style>
-    body::before {
-      content: " ";
-      display: block;
-      position: absolute;
-      top: 0; left: 0; bottom: 0; right: 0;
-      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.04));
-      z-index: 2;
-      background-size: 100% 3px, 4px 100%;
-      pointer-events: none;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #030712; }
-    ::-webkit-scrollbar-thumb { background: #db2777; border-radius: 0; box-shadow: 0 0 8px rgba(219,39,119,0.8); }
-    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; box-shadow: 0 0 8px rgba(6,182,212,0.8); }
-
-    @keyframes cyberpunkHoverGlow {
-      0% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.4), inset 0 0 10px rgba(236, 72, 153, 0.2); border-color: rgba(6, 182, 212, 0.9); }
-      50% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.8), inset 0 0 20px rgba(6, 182, 212, 0.5); border-color: rgba(236, 72, 153, 1); }
-      100% { box-shadow: 0 0 15px rgba(6, 182, 212, 0.4), inset 0 0 10px rgba(236, 72, 153, 0.2); border-color: rgba(6, 182, 212, 0.9); }
-    }
-    .aurora-card { transition: all 0.3s ease; }
-    .aurora-card:hover {
-      animation: cyberpunkHoverGlow 2s infinite ease-in-out;
-      transform: translateY(-3px);
-      filter: brightness(1.2);
-    }
-
-    @keyframes neonBlinkGlow {
-      0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(34, 197, 94, 0.8), 0 0 15px rgba(34, 197, 94, 0.5); }
-      50% { opacity: 0.5; text-shadow: 0 0 2px rgba(34, 197, 94, 0.3); }
-    }
-    .running-text-neon { animation: neonBlinkGlow 1.2s infinite ease-in-out; }
-	
-	/* TOAST ANIMATION & BROADCAST GLOW EFFECT */
-	@keyframes toastSlideIn {
-	  from { transform: translateX(120%) scale(0.9); opacity: 0; }
-	  to { transform: translateX(0) scale(1); opacity: 1; }
-	}
-
-	@keyframes toastSlideOut {
-	  from { transform: translateX(0) scale(1); opacity: 1; }
-	  to { transform: translateX(120%) scale(0.9); opacity: 0; }
-	}
-
-	.toast-animate-in { animation: toastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-	.toast-animate-out { animation: toastSlideOut 0.3s cubic-bezier(0.7, 0, 0.84, 0) forwards; }
-
-	body {
-	  background-color: #030712 !important;
-	  background-image: 
-		linear-gradient(rgba(15, 23, 42, 0.65) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(15, 23, 42, 0.65) 1px, transparent 1px);
-	  background-size: 32px 32px;
-	  background-attachment: fixed;
-	  color: #f8fafc;
-	}
-
-	body::before {
-	  content: "";
-	  position: fixed;
-	  top: 0; left: 0; width: 100vw; height: 100vh;
-	  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
-	  background-size: 100% 4px;
-	  z-index: 9998;
-	  pointer-events: none;
-	  opacity: 0.6;
-	}
-
-	@keyframes creditScroll {
-	  0% { transform: translateY(70%); }
-	  100% { transform: translateY(-75%); }
-	}
-
-	.animate-credit-scroll { animation: creditScroll 14s linear infinite; }
-	#credit-scroll-content:hover {
-	  animation-play-state: paused !important;
-	  -webkit-animation-play-state: paused !important;
-	}
-	
-	/* ==========================================
-   PERBAIKAN RESPONSIVITAS MOBILE (HP ANDROID)
-   ========================================== */
-html, body {
-  max-width: 100vw !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Penyesuaian Kolom Tabel Sticky di Layar Smartphone (< 640px) */
-@media (max-width: 639px) {
-  /* Mengecilkan ukuran sel & padding di HP */
-  #table-scroll-container th, 
-  #table-scroll-container td {
-    padding: 6px 4px !important;
-    font-size: 10px !important;
-  }
-  
-  /* Kolom 1: NAMA CREW */
-  #table-headers th:nth-child(1),
-  #table-body td:nth-child(1) {
-    min-width: 100px !important;
-    max-width: 100px !important;
-    left: 0 !important;
-    z-index: 35 !important;
-  }
-  
-  /* Kolom 2: NOMOR HP */
-  #table-headers th:nth-child(2),
-  #table-body td:nth-child(2) {
-    min-width: 90px !important;
-    max-width: 90px !important;
-    left: 100px !important; /* Presisi berada setelah 100px kolom Nama */
-    z-index: 35 !important;
+<style>
+  :root {
+    --wgb-bg: #f4f7fc;              /* Putih Kebiruan Lembut */
+    --wgb-surface: #ffffff;         /* Putih Bersih Panel/Kartu */
+    --wgb-surface-alt: #f8faff;     /* Putih Kebiruan Tipis */
+    --wgb-border: #cbd5e1;          /* Garis Batas Abu-Biru */
+    --wgb-blue: #1d4ed8;            /* Biru Utama (Royal Blue) */
+    --wgb-blue-dark: #1e3a8a;       /* Biru Tua (Deep Navy) */
+    --wgb-blue-soft: #eff6ff;       /* Biru Muda Sorotan */
+    --wgb-gold: #d97706;            /* Gold Metalik */
+    --wgb-gold-bright: #f59e0b;     /* Gold Cerah Aksen */
+    --wgb-gold-soft: #fffbeb;       /* Cream Gold Lembut */
+    --wgb-text: #0f172a;            /* Teks Utama Gelap Jelas */
+    --wgb-muted: #475569;           /* Teks Sekunder */
   }
 
-  /* Input sel tanggal agar ringkas & tidak membuat tabel melebar */
-  #table-body td:nth-child(n+3) input {
-    min-width: 70px !important;
-    padding: 4px 2px !important;
-    font-size: 9px !important;
-  }
-}
-
-/* =========================================================
-   DYNAMIC MOBILE UI (COMPACT ICON WIDGETS & BOTTOM BAR)
-   ========================================================= */
-@media (max-width: 639px) {
-  /* Beri ruang di bawah agar konten tidak tertutup Bottom Nav di HP */
-  body {
-    padding-bottom: 64px !important;
-  }
-
-  /* Paksa ukuran kolom sticky tabel jadwal agar 100% sinkron dengan JS renderTable() */
-  #table-headers th:nth-child(1),
-  #table-body td:nth-child(1) {
-    min-width: 95px !important;
-    max-width: 95px !important;
-    left: 0 !important;
-    padding: 6px 4px !important;
-    font-size: 9.5px !important;
-  }
-
-  #table-headers th:nth-child(2),
-  #table-body td:nth-child(2) {
-    min-width: 85px !important;
-    max-width: 85px !important;
-    left: 95px !important;
-    padding: 6px 4px !important;
-    font-size: 9px !important;
-  }
-
-  /* Sel tanggal ringkas & nyaman diketuk */
-  #table-headers th.date-header {
-    min-width: 72px !important;
-    padding: 4px 2px !important;
-  }
-
-  #table-body td:nth-child(n+3) {
-    padding: 4px 2px !important;
-  }
-
-  /* Pastikan Modal tidak pernah terpotong di HP layar pendek */
-  #mnt-modal > div,
-  #daily-modal > div,
-  #wa-notif-modal > div,
-  #global-login-modal > div,
-  #detail-modal > div {
-    max-height: 88vh !important;
-    overflow-y: auto !important;
-  }
-}
-
-/* =========================================================
-   MOBILE LANDSCAPE OPTIMIZATION (HP MIRING / HEIGHT <= 520px)
-   ========================================================= */
-@media (orientation: landscape) and (max-height: 520px) {
-  body {
-    padding-bottom: 46px !important;
-  }
-
-  /* 1. Padatkan Header & Running Text agar hemat ruang vertikal */
-  header {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-    gap: 4px !important;
-  }
-  header marquee {
-    font-size: 10px !important;
-  }
-
-  /* 2. Sembunyikan Global Mini Stats saat HP miring agar tabel langsung terlihat luas */
-  body > .grid.grid-cols-4 {
-    display: none !important;
-  }
-
-  /* 3. Padatkan Dashboard Cards di Jadwal menjadi 1 baris tipis */
-  #view-jadwal .grid.grid-cols-6 > div {
-    padding: 4px 6px !important;
-    flex-direction: row !important;
-    justify-content: space-between !important;
-    gap: 4px !important;
-  }
-  #view-jadwal .grid.grid-cols-6 span[id^="card-"] {
-    font-size: 12px !important;
-    margin-top: 0 !important;
-  }
-
-  /* 4. Perbaiki Tinggi Tabel agar TIDAK HILANG / TERPOTONG */
-  #table-scroll-container,
-  #view-daily .overflow-y-auto,
-  #view-maintenance .overflow-y-auto,
-  #view-logs .overflow-y-auto {
-    max-height: calc(100vh - 145px) !important;
-    min-height: 180px !important;
-  }
-
-  /* 5. Presisikan Kolom Sticky Tabel di Mode Landscape */
-  #table-headers th:nth-child(1),
-  #table-body td:nth-child(1) {
-    min-width: 115px !important;
-    max-width: 115px !important;
-    left: 0 !important;
-    padding: 5px 6px !important;
-    font-size: 10px !important;
-  }
-
-  #table-headers th:nth-child(2),
-  #table-body td:nth-child(2) {
-    min-width: 100px !important;
-    max-width: 100px !important;
-    left: 115px !important;
-    padding: 5px 6px !important;
-    font-size: 9.5px !important;
-  }
-
-  /* 6. Rampingkan Bottom Navigation Bar di Mode Landscape */
-  nav.fixed {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
-  }
-  nav.fixed button {
-    flex-direction: row !important;
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-    font-size: 10px !important;
-  }
-
-  /* 7. Modal aman di layar landscape pendek */
-  #mnt-modal > div,
-  #daily-modal > div,
-  #wa-notif-modal > div,
-  #global-login-modal > div,
-  #detail-modal > div {
-    max-height: 92vh !important;
-    padding: 10px 14px !important;
-  }
-}
-
-/* =========================================================
-   PWA STANDALONE & LANDSCAPE FIX (100dvh + SAFE AREA)
-   ========================================================= */
-@media (orientation: landscape) and (max-height: 550px),
-       all and (display-mode: standalone) and (orientation: landscape) {
-  
   html, body {
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    padding-left: env(safe-area-inset-left) !important;
-    padding-right: env(safe-area-inset-right) !important;
-    padding-bottom: calc(44px + env(safe-area-inset-bottom)) !important;
+    background: var(--wgb-bg) !important;
+    background-image: none !important;
+    color: var(--wgb-text) !important;
+  }
+  body::before { display: none !important; }
+
+  /* Header: Biru Tua ke Biru Utama dengan Garis Aksen Gold */
+  header {
+    background: linear-gradient(135deg, var(--wgb-blue-dark) 0%, var(--wgb-blue) 100%) !important;
+    border-bottom: 3px solid var(--wgb-gold-bright) !important;
+    box-shadow: 0 4px 16px rgba(30, 58, 138, 0.2) !important;
+  }
+  header h1 { color: #ffffff !important; text-shadow: none !important; }
+  header p, header span:not(.bg-cyan-500):not(.bg-cyan-500 *) {
+    color: #f8fafc !important;
+    text-shadow: none !important;
+  }
+  header .bg-gray-950\/90 {
+    background-color: #172554 !important;
+    border-color: var(--wgb-gold-bright) !important;
+    box-shadow: none !important;
+  }
+  header .bg-cyan-500 {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  #header-running-text {
+    color: #fde68a !important;
+    text-shadow: none !important;
+    animation: none !important;
   }
 
-  /* Paksa tinggi kontainer tabel mengikuti tinggi layar aktual PWA */
-  #table-scroll-container,
-  #view-daily .overflow-y-auto,
-  #view-maintenance .overflow-y-auto,
-  #view-logs .overflow-y-auto {
-    max-height: calc(100dvh - 135px) !important;
-    min-height: 160px !important;
+  /* Navigation */
+  nav {
+    background-color: var(--wgb-surface) !important;
+    border-color: var(--wgb-gold-bright) !important;
+    box-shadow: 0 2px 10px rgba(30, 58, 138, 0.08) !important;
+  }
+  nav button {
+    background-color: var(--wgb-surface-alt) !important;
+    border-color: var(--wgb-border) !important;
+    color: var(--wgb-muted) !important;
+  }
+  nav button[class*="bg-cyan-500"],
+  nav button[class*="bg-emerald-600"],
+  nav button[class*="bg-amber-600"],
+  nav button[class*="bg-pink-600"] {
+    background: linear-gradient(135deg, var(--wgb-blue-dark) 0%, var(--wgb-blue) 100%) !important;
+    border-color: var(--wgb-gold-bright) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28) !important;
+  }
+  nav button[class*="bg-cyan-500"] i,
+  nav button[class*="bg-emerald-600"] i,
+  nav button[class*="bg-amber-600"] i,
+  nav button[class*="bg-pink-600"] i {
+    color: #fcd34d !important;
   }
 
-  /* Kunci lebar & posisi kolom sticky agar tidak geser di PWA */
-  #table-headers th:nth-child(1),
-  #table-body td:nth-child(1) {
-    min-width: 110px !important;
-    max-width: 110px !important;
-    left: 0 !important;
+  /* Cards, Panels & Modals */
+  [class*="bg-slate-9"], [class*="bg-gray-9"], .aurora-card {
+    background-color: var(--wgb-surface) !important;
+    border-color: var(--wgb-border) !important;
+    color: var(--wgb-text) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+  .aurora-card {
+    border-top: 3px solid var(--wgb-gold) !important;
+  }
+  .aurora-card:hover {
+    animation: none !important;
+    filter: none !important;
+    border-color: var(--wgb-blue) !important;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.14) !important;
   }
 
-  #table-headers th:nth-child(2),
-  #table-body td:nth-child(2) {
-    min-width: 95px !important;
-    max-width: 95px !important;
-    left: 110px !important;
+  /* Teks Terang dari Tema Lama -> Kontras Jelas di Atas Putih */
+  [class*="text-cyan-"], [class*="text-slate-1"], [class*="text-slate-2"], [class*="text-slate-3"] {
+    color: var(--wgb-text) !important;
+  }
+  [class*="text-pink-"] {
+    color: var(--wgb-blue) !important;
+  }
+  [class*="text-yellow-"] {
+    color: var(--wgb-gold) !important;
   }
 
-  /* Pastikan Bottom Nav menempel presisi di atas gesture bar Android */
-  nav.fixed {
-    bottom: 0 !important;
-    padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
-    padding-left: env(safe-area-inset-left) !important;
-    padding-right: env(safe-area-inset-right) !important;
+  /* Tabel */
+  table {
+    background-color: var(--wgb-surface) !important;
+    border: 1px solid var(--wgb-border) !important;
   }
-}
-  </style>
+  thead tr, thead th {
+    background: linear-gradient(180deg, var(--wgb-blue) 0%, var(--wgb-blue-dark) 100%) !important;
+    color: #ffffff !important;
+    border-color: #1e40af !important;
+    border-bottom: 2px solid var(--wgb-gold-bright) !important;
+  }
+  thead th span, thead th * { color: #ffffff !important; }
+  thead th span:first-child { color: #fde68a !important; }
+  tbody tr:nth-child(even) { background-color: var(--wgb-surface-alt) !important; }
+  tbody tr:hover { background-color: var(--wgb-gold-soft) !important; }
+  td, th { border-color: var(--wgb-border) !important; }
+  td.sticky {
+    background-color: var(--wgb-surface) !important;
+    border-right: 1px solid var(--wgb-border) !important;
+  }
+  tbody tr:hover td.sticky { background-color: var(--wgb-gold-soft) !important; }
+
+  /* Sel Jadwal */
+  [id^="cell-display-"], #table-body td > div {
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  [id^="cell-display-"]:hover {
+    border-color: var(--wgb-gold) !important;
+    background-color: var(--wgb-gold-soft) !important;
+  }
+  .text-red-500 { color: #dc2626 !important; font-weight: 800 !important; }
+  .text-blue-500 { color: #b45309 !important; font-weight: 800 !important; }
+  .text-green-400 { color: #047857 !important; font-weight: 800 !important; }
+
+  /* Inputs & Buttons */
+  input, select, textarea {
+    background-color: #ffffff !important;
+    color: var(--wgb-text) !important;
+    border: 1.5px solid #cbd5e1 !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: var(--wgb-blue) !important;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15) !important;
+  }
+  button[class*="bg-pink-600"], button[class*="bg-cyan-600"], button[class*="bg-blue-600"] {
+    background: linear-gradient(135deg, var(--wgb-blue) 0%, var(--wgb-blue-dark) 100%) !important;
+    border-color: var(--wgb-gold-bright) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2) !important;
+  }
+  header button[onclick="fetchData()"], button[onclick="exportExcel()"], button[onclick="exportPDF()"] {
+    background-color: #ffffff !important;
+    border: 1.5px solid var(--wgb-gold) !important;
+    color: var(--wgb-blue-dark) !important;
+    box-shadow: none !important;
+  }
+  header button[onclick="fetchData()"] *, button[onclick="exportExcel()"] *, button[onclick="exportPDF()"] * {
+    color: var(--wgb-blue-dark) !important;
+  }
+
+  /* Footer */
+  footer {
+    background-color: var(--wgb-blue-dark) !important;
+    border-top: 3px solid var(--wgb-gold-bright) !important;
+    color: #fef3c7 !important;
+    padding-bottom: 76px !important;
+  }
+  footer span { color: #fde68a !important; text-shadow: none !important; }
+
+  @media (min-width: 640px) {
+    footer {
+      padding-bottom: 24px !important;
+    }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--wgb-bg); }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; box-shadow: none; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--wgb-blue); box-shadow: none; }
+
+  /* === PERBAIKAN ANIMASI CREDIT TITLE SCROLL === */
+  @keyframes creditScrollSmooth {
+    0% {
+      transform: translate3d(0, 100%, 0);
+    }
+    100% {
+      transform: translate3d(0, -100%, 0);
+    }
+  }
+
+  #credit-scroll-content {
+    display: flex !important;
+    flex-direction: column !important;
+    will-change: transform !important;
+    animation: creditScrollSmooth 16s linear infinite !important;
+    -webkit-animation: creditScrollSmooth 16s linear infinite !important;
+  }
+
+  #credit-scroll-content:hover,
+  #credit-scroll-content:active {
+    animation-play-state: paused !important;
+    -webkit-animation-play-state: paused !important;
+  }
+
+  /* === PENGAMAN TOAST POPUP & TOMBOL CLOSE === */
+  #toast-container {
+    z-index: 99999 !important;
+  }
+  #toast-container button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 6px !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+  }
+  #toast-container button:hover {
+    color: #ffffff !important;
+  }
+</style>
+
 </head>
 <body class="bg-gray-950 text-cyan-400 min-h-screen font-mono flex flex-col relative overflow-x-hidden selection:bg-pink-500 selection:text-white">
 
@@ -1218,12 +1141,15 @@ html, body {
 	  
 	  if (modal) {
 		modal.classList.remove('hidden');
+		modal.classList.add('flex');
 		document.body.classList.add('overflow-hidden');
 
 		if (scrollContent) {
 		  scrollContent.style.animation = 'none';
-		  scrollContent.offsetHeight;
+		  scrollContent.style.webkitAnimation = 'none';
+		  void scrollContent.offsetHeight;
 		  scrollContent.style.animation = 'creditScroll 14s linear infinite';
+		  scrollContent.style.webkitAnimation = 'creditScroll 14s linear infinite';
 		}
 	  }
 	}
@@ -1232,6 +1158,7 @@ html, body {
 	  const modal = document.getElementById('credit-title-modal');
 	  if (modal) {
 		modal.classList.add('hidden');
+		modal.classList.remove('flex');
 		document.body.classList.remove('overflow-hidden');
 	  }
 	}
@@ -1252,6 +1179,7 @@ html, body {
 		});
 	  }
 	});
+
 
 	function openSecretRootModal() {
 	  document.getElementById('secret-root-pin-input').value = '';
@@ -1587,7 +1515,11 @@ html, body {
 		}
 	}
 
-    function logoutSession() {
+        function logoutSession() {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      }
       currentSession = { role: null, name: null };
       updateHeaderAuthUI();
       openGlobalLoginModal();
@@ -3535,7 +3467,7 @@ function activateCellEdit(crewRowIndex, dateStr, colNum) {
 		  </div>
 		  <div class="text-xs font-medium leading-relaxed text-slate-200">${message}</div>
 		</div>
-		<button onclick="dismissToast(this.parentElement)" class="text-slate-400 hover:text-white transition-colors text-xs p-1">
+		<button type="button" onclick="dismissToast(this.parentElement)" class="text-slate-400 hover:text-white transition-colors text-xs p-1">
 		  <i class="fa-solid fa-xmark"></i>
 		</button>
 	  `;
@@ -3546,21 +3478,33 @@ function activateCellEdit(crewRowIndex, dateStr, colNum) {
 		dismissToast(toast);
 	  }, duration);
 
-	  toast.dataset.timerId = timer;
+	  toast.dataset.timerId = String(timer);
 	}
 
 	function dismissToast(toastEl) {
-	  if (!toastEl || toastEl.classList.contains('toast-animate-out')) return;
-	  if (toastEl.dataset.timerId) clearTimeout(Number(toastEl.dataset.timerId));
-	  
+	  if (!toastEl || toastEl.dataset.closing === 'true') return;
+	  toastEl.dataset.closing = 'true';
+
+	  if (toastEl.dataset.timerId) {
+		clearTimeout(Number(toastEl.dataset.timerId));
+	  }
+
 	  toastEl.classList.remove('toast-animate-in');
 	  toastEl.classList.add('toast-animate-out');
-	  
-	  toastEl.addEventListener('animationend', () => {
-		toastEl.remove();
-	  });
+	  toastEl.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+	  toastEl.style.opacity = '0';
+	  toastEl.style.transform = 'translateX(120%)';
+
+	  const removeNow = () => {
+		if (toastEl && toastEl.parentNode) {
+		  toastEl.parentNode.removeChild(toastEl);
+		}
+	  };
+
+	  toastEl.addEventListener('animationend', removeNow, { once: true });
+	  setTimeout(removeNow, 300);
 	}
-	
+
 	function saveCacheToLocalStorage() {
 	  try {
 		if (typeof globalDailyData !== 'undefined') {
@@ -3604,7 +3548,7 @@ function activateCellEdit(crewRowIndex, dateStr, colNum) {
         <span class="text-pink-500 font-bold animate-pulse">>_</span>
         <span class="text-cyan-400 font-bold uppercase tracking-wider">ITB 3TV BROADCAST</span>
         <span class="text-slate-600">|</span>
-        <span class="text-slate-400">SYS_VER 2.4.0</span>
+        <span class="text-slate-400">SYS_VER 5.42</span>
         <span class="inline-block w-2 h-3 bg-cyan-400 animate-pulse ml-1"></span>
       </div>
 
