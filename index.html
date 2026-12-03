@@ -11,6 +11,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap');
 
@@ -416,6 +417,54 @@
       background-color: #0f1a2a !important;
       border-color: #10b981 !important;
     }
+	
+	/* ========================================================================
+       RESIZABLE TABLE COLUMNS (DESKTOP MOUSE & MOBILE TOUCH)
+       ======================================================================== */
+    th.col-resizable {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .col-resize-handle {
+      position: absolute;
+      top: 0;
+      right: -4px;
+      width: 10px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 50;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .col-resize-handle::after {
+      content: "";
+      width: 2px;
+      height: 55%;
+      background-color: rgba(56, 189, 248, 0.35);
+      border-radius: 2px;
+      transition: background-color 0.15s ease, width 0.15s ease;
+    }
+
+    .col-resize-handle:hover::after,
+    .col-resize-handle.is-resizing::after {
+      width: 3px;
+      height: 80%;
+      background-color: #f472b6;
+    }
+
+    body[data-theme="corporate"] .col-resize-handle::after {
+      background-color: rgba(30, 58, 138, 0.25);
+    }
+
+    body[data-theme="corporate"] .col-resize-handle:hover::after,
+    body[data-theme="corporate"] .col-resize-handle.is-resizing::after {
+      background-color: #1d4ed8;
+    }
   </style>
 </head>
 <body data-theme="cyberpunk" class="min-h-screen flex flex-col bg-[#050a15] text-slate-200 selection:bg-cyan-500 selection:text-gray-950">
@@ -719,43 +768,41 @@
         </div>
       </div>
 
-      <!-- FILTER BAR KHUSUS HARIAN & BULANAN -->
-      <div id="pdf-filter-bar" class="px-3 py-2 bg-gray-900/90 border-b border-cyan-900/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-[10px] font-black text-amber-300 uppercase"><i class="fa-solid fa-filter mr-1"></i> FILTER PERIODE UNDUH:</span>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="setPdfQuickPreset('today')" class="px-2 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-600 text-cyan-300 rounded-sm text-[10px] font-bold uppercase">HARIAN (HARI INI)</button>
-            <button type="button" onclick="setPdfQuickPreset('month')" class="px-2 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-500 text-blue-300 rounded-sm text-[10px] font-bold uppercase">BULANAN (BULAN INI)</button>
-            <button type="button" onclick="resetPdfFilter()" class="px-2 py-1 bg-gray-950 hover:bg-gray-800 border border-slate-600 text-slate-300 rounded-sm text-[10px] font-bold uppercase">SEMUA DATA</button>
-          </div>
+      <!-- FILTER BAR (TETAP ADA DI ANTARA HEADER DAN AREA PREVIEW) -->
+      <div id="pdf-filter-bar" class="px-3 py-2 bg-slate-950/90 border-b border-cyan-900/60 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+        <div id="pdf-filter-date-range" class="flex flex-wrap items-center gap-2">
+          <span class="text-amber-300 font-bold uppercase"><i class="fa-solid fa-filter mr-1"></i> FILTER PERIODE UNDUH:</span>
+          <button type="button" onclick="setPdfQuickPreset('today')" class="px-2.5 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500 text-cyan-200 rounded-sm font-bold uppercase">HARIAN (HARI INI)</button>
+          <button type="button" onclick="setPdfQuickPreset('month')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-500 text-blue-200 rounded-sm font-bold uppercase">BULANAN (BULAN INI)</button>
+          <button type="button" onclick="resetPdfFilter()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 rounded-sm font-bold uppercase">SEMUA DATA</button>
+          <span class="text-slate-400 ml-1">DARI:</span>
+          <input type="date" id="pdf-filter-from" onchange="rebuildPdfPreview()" class="bg-gray-900 border border-cyan-700 text-cyan-200 px-2 py-0.5 rounded-sm">
+          <span class="text-slate-400">S/D:</span>
+          <input type="date" id="pdf-filter-to" onchange="rebuildPdfPreview()" class="bg-gray-900 border border-cyan-700 text-cyan-200 px-2 py-0.5 rounded-sm">
         </div>
-
-        <div id="pdf-filter-date-range" class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-[10px] text-cyan-400 font-bold uppercase">DARI:</span>
-          <input type="date" id="pdf-filter-from" onchange="rebuildPdfPreview()" class="bg-gray-950 border border-cyan-700 px-2 py-1 text-[11px] text-cyan-300 rounded-sm">
-          <span class="text-[10px] text-cyan-400 font-bold uppercase">S/D:</span>
-          <input type="date" id="pdf-filter-to" onchange="rebuildPdfPreview()" class="bg-gray-950 border border-cyan-700 px-2 py-1 text-[11px] text-cyan-300 rounded-sm">
-        </div>
-
-        <div id="pdf-filter-day-range" class="hidden items-center gap-1.5">
-          <span class="text-[10px] text-cyan-400 font-bold uppercase">TGL:</span>
-          <select id="pdf-day-from" onchange="rebuildPdfPreview()" class="bg-gray-950 border border-cyan-700 px-2 py-1 text-[11px] text-cyan-300 rounded-sm font-bold"></select>
-          <span class="text-[10px] text-cyan-400 font-bold uppercase">S/D</span>
-          <select id="pdf-day-to" onchange="rebuildPdfPreview()" class="bg-gray-950 border border-cyan-700 px-2 py-1 text-[11px] text-cyan-300 rounded-sm font-bold"></select>
+        <div id="pdf-filter-day-range" class="hidden flex-wrap items-center gap-2">
+          <span class="text-amber-300 font-bold uppercase"><i class="fa-solid fa-calendar-day mr-1"></i> RENTANG TANGGAL:</span>
+          <button type="button" onclick="setPdfQuickPreset('today')" class="px-2.5 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-500 text-cyan-200 rounded-sm font-bold uppercase">HARI INI</button>
+          <button type="button" onclick="setPdfQuickPreset('month')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-500 text-blue-200 rounded-sm font-bold uppercase">SEBULAN PENUH</button>
+          <select id="pdf-day-from" onchange="rebuildPdfPreview()" class="bg-gray-900 border border-cyan-700 text-cyan-200 px-2 py-0.5 rounded-sm font-bold"></select>
+          <span class="text-slate-400">S/D</span>
+          <select id="pdf-day-to" onchange="rebuildPdfPreview()" class="bg-gray-900 border border-cyan-700 text-cyan-200 px-2 py-0.5 rounded-sm font-bold"></select>
         </div>
       </div>
 
-      <div class="flex-1 bg-slate-900 relative overflow-auto flex items-center justify-center p-2">
-        <div id="pdf-preview-loading" class="hidden flex-col items-center gap-2 text-amber-300 text-xs font-bold uppercase">
+      <!-- AREA PREVIEW (SELARAS UNTUK HP / CANVAS & DESKTOP / IFRAME) -->
+      <div id="pdf-preview-scroll-area" class="flex-1 bg-slate-900 relative overflow-auto p-2 sm:p-4">
+        <div id="pdf-preview-loading" class="hidden flex-col items-center justify-center h-full gap-2 text-amber-300 text-xs font-bold uppercase">
           <i class="fa-solid fa-circle-notch fa-spin text-2xl"></i>
           <span>MEMBANGUN PRATINJAU PDF...</span>
         </div>
+        <div id="pdf-canvas-container" class="hidden flex-col items-center gap-3 w-full"></div>
         <iframe id="pdf-preview-iframe" class="w-full h-full bg-white rounded-sm border border-cyan-900"></iframe>
       </div>
 
-      <div class="px-3 py-1.5 bg-gray-950 border-t border-cyan-900/60 flex justify-between items-center text-[10px] text-slate-400">
-        <span>FILE: <strong id="pdf-preview-filename" class="text-cyan-300">-</strong></span>
-        <span>SURYA ARDIANSYAH © 2026</span>
+      <div class="px-3 py-2 bg-gray-950 border-t border-cyan-900/60 flex items-center justify-between text-[10px] font-mono text-slate-400">
+        <div>FILE: <span id="pdf-preview-filename" class="text-cyan-300 font-bold">-</span></div>
+        <div>SURYA ARDIANSYAH © 2026</div>
       </div>
     </div>
   </div>
@@ -1995,35 +2042,53 @@
       if (!tbody) return;
       tbody.innerHTML = '';
 
+      const attachMntResize = () => {
+        const mntTbl = document.getElementById('mnt-table');
+        if (mntTbl && typeof attachColumnResizeHandles === 'function' && typeof applyWidthsToStandardTable === 'function') {
+          attachColumnResizeHandles(mntTbl, {
+            prefix: 'mnt',
+            minWidth: 75,
+            onResize: () => applyWidthsToStandardTable(mntTbl, 'mnt')
+          });
+          applyWidthsToStandardTable(mntTbl, 'mnt');
+        }
+      };
+
       const baseData = dataToRender !== null ? dataToRender : globalMaintenanceData;
       if (!baseData || baseData.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-cyan-500/70 font-bold font-mono uppercase">TIDAK ADA LAPORAN MAINTENANCE TERSEDIA / SESUAI FILTER</td></tr>';
-        updateMntCounters();
+        if (typeof updateMntCounters === 'function') updateMntCounters();
+        attachMntResize();
         return;
       }
 
-      const isAdmin = currentSession && currentSession.role === 'admin';
+      const isAdmin = currentSession && (currentSession.role === 'admin' || currentSession.role === 'root');
       const isCrew = currentSession && currentSession.role === 'crew';
 
-      let displayedData = baseData;
+      let displayedData = [...baseData];
       if (isCrew && currentSession.name) {
-        displayedData = baseData.filter(item =>
+        displayedData = displayedData.filter(item =>
           item.teknisi && item.teknisi.toUpperCase().includes(currentSession.name.toUpperCase())
         );
       }
 
       if (displayedData.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-gray-500 font-bold font-mono uppercase">TIDAK ADA LAPORAN MAINTENANCE UNTUK AKUN ANDA</td></tr>';
-        updateMntCounters();
+        if (typeof updateMntCounters === 'function') updateMntCounters();
+        attachMntResize();
         return;
       }
 
-      displayedData = [...displayedData].sort((a, b) => {
-        const timeA = new Date(a.timestamp || a.waktuLapor || 0).getTime();
-        const timeB = new Date(b.timestamp || b.waktuLapor || 0).getTime();
-        if (!isNaN(timeA) && !isNaN(timeB) && timeA !== 0 && timeB !== 0) return timeB - timeA;
-        return String(b.sheetRow || '').localeCompare(String(a.sheetRow || ''));
-      });
+      if (typeof compareByNewestDate === 'function') {
+        displayedData.sort((a, b) => compareByNewestDate(a, b, ['timestamp', 'waktuLapor', 'tanggal']));
+      } else {
+        displayedData.sort((a, b) => {
+          const timeA = new Date(a.timestamp || a.waktuLapor || 0).getTime();
+          const timeB = new Date(b.timestamp || b.waktuLapor || 0).getTime();
+          if (!isNaN(timeA) && !isNaN(timeB) && timeA !== 0 && timeB !== 0) return timeB - timeA;
+          return String(b.sheetRow || '').localeCompare(String(a.sheetRow || ''));
+        });
+      }
 
       const safeStr = (str) => String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
@@ -2040,11 +2105,11 @@
           badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-mono font-bold bg-blue-950/80 text-blue-300 border border-blue-500/60 rounded-sm tracking-wider"><i class="fa-solid fa-clock text-[8px]"></i> ANTREAN</span>`;
         }
 
-        const rowIdStr = String(item.sheetRow);
+        const rowIdStr = String(item.sheetRow || '');
         let actionBtn = '';
-        if (item.status === 'ANTREAN' || item.status === 'MONITORING') {
+        if (statusUpper === 'ANTREAN' || statusUpper === 'MONITORING') {
           actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-400 text-blue-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">PROSES</button>`;
-        } else if (item.status === 'SEDANG DIPERBAIKI') {
+        } else if (statusUpper === 'SEDANG DIPERBAIKI') {
           actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-yellow-950 hover:bg-yellow-900 border border-yellow-400 text-yellow-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">SELESAIKAN</button>`;
         } else {
           actionBtn = `<span class="text-emerald-400 font-bold font-mono text-[10px] uppercase tracking-wider">&gt;&gt; RESOLVED</span>`;
@@ -2062,7 +2127,7 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-blue-950/30 border-b border-blue-950/40 text-xs font-mono transition-colors';
         tr.innerHTML = `
-          <td class="p-3 text-cyan-400 font-mono">${formatCleanTimestamp(item.timestamp || item.waktuLapor)}</td>
+          <td class="p-3 text-cyan-400 font-mono">${typeof formatCleanTimestamp === 'function' ? formatCleanTimestamp(item.timestamp || item.waktuLapor) : (item.timestamp || item.waktuLapor || '-')}</td>
           <td class="p-3 font-bold text-white uppercase">${item.namaAlat || '-'}</td>
           <td class="p-3 text-cyan-300 uppercase">${item.lokasi || '-'}</td>
           <td class="p-3 text-yellow-300 uppercase">${item.kendala || '-'}</td>
@@ -2073,7 +2138,8 @@
         tbody.appendChild(tr);
       });
 
-      updateMntCounters();
+      if (typeof updateMntCounters === 'function') updateMntCounters();
+      attachMntResize();
     }
 
     function renderMaintenanceTable(dataToRender = null) {
@@ -2158,8 +2224,17 @@
       });
 
       if (typeof updateMntCounters === 'function') updateMntCounters();
+	  const mntTbl = document.getElementById('mnt-table');
+		if (mntTbl) {
+		  attachColumnResizeHandles(mntTbl, {
+			prefix: 'mnt',
+			minWidth: 75,
+			onResize: () => applyWidthsToStandardTable(mntTbl, 'mnt')
+		  });
+		  applyWidthsToStandardTable(mntTbl, 'mnt');
+		}
     }
-	
+		
 	function updateMntCounters() {
       let queue = 0, repair = 0, done = 0;
       globalMaintenanceData.forEach(item => {
@@ -2702,17 +2777,55 @@
       return null;
     }
 
+    async function renderPdfPagesToCanvas(arrayBuffer, containerEl, zoom = 1) {
+      containerEl.innerHTML = '';
+      if (!window.pdfjsLib) return false;
+
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdfDoc = await loadingTask.promise;
+      const containerWidth = containerEl.clientWidth || (window.innerWidth - 32);
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const fitScale = Math.max(0.5, (containerWidth - 16) / unscaledViewport.width);
+        const renderScale = fitScale * zoom * (window.devicePixelRatio || 1);
+        const viewport = page.getViewport({ scale: renderScale });
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        canvas.style.width = `${(unscaledViewport.width * fitScale * zoom)}px`;
+        canvas.style.height = `${(unscaledViewport.height * fitScale * zoom)}px`;
+        canvas.className = 'bg-white rounded-sm shadow-lg border border-slate-700 max-w-none';
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        containerEl.appendChild(canvas);
+      }
+      return true;
+    }
+
     function rebuildPdfPreview() {
       if (!pdfPreviewContext.type) return;
       const orientation = document.getElementById('pdf-opt-orientation')?.value || 'landscape';
       const format = document.getElementById('pdf-opt-format')?.value || 'a4';
+      const zoom = parseFloat(document.getElementById('pdf-opt-zoom')?.value || '1');
       const loadingEl = document.getElementById('pdf-preview-loading');
       const iframeEl = document.getElementById('pdf-preview-iframe');
+      const canvasContainer = document.getElementById('pdf-canvas-container');
+
+      const isMobileOrTouch = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
 
       if (loadingEl) { loadingEl.classList.remove('hidden'); loadingEl.classList.add('flex'); }
       if (iframeEl) iframeEl.classList.add('hidden');
+      if (canvasContainer) canvasContainer.innerHTML = '';
 
-      setTimeout(() => {
+      setTimeout(async () => {
         try {
           const built = buildPdfDocFromContext(orientation, format);
           if (!built) return;
@@ -2726,6 +2839,17 @@
           document.getElementById('pdf-preview-filename').innerText = built.filename;
 
           cleanupPdfBlobUrl();
+
+          if (isMobileOrTouch && canvasContainer) {
+            const ab = built.doc.output('arraybuffer');
+            const rendered = await renderPdfPagesToCanvas(ab, canvasContainer, zoom);
+            if (rendered) {
+              canvasContainer.classList.remove('hidden');
+              if (iframeEl) iframeEl.classList.add('hidden');
+              return;
+            }
+          }
+
           const blob = built.doc.output('blob');
           const url = URL.createObjectURL(blob);
           pdfPreviewContext.blobUrl = url;
@@ -2733,8 +2857,9 @@
           if (iframeEl) {
             iframeEl.src = url;
             iframeEl.classList.remove('hidden');
+            iframeEl.style.transform = `scale(${zoom})`;
+            iframeEl.style.transformOrigin = 'top center';
           }
-          applyPdfPreviewZoom();
         } catch (err) {
           console.error("Gagal membangun preview PDF:", err);
           showToast("Gagal membuat pratinjau PDF.", "error");
@@ -2746,10 +2871,17 @@
 
     function applyPdfPreviewZoom() {
       const zoom = parseFloat(document.getElementById('pdf-opt-zoom')?.value || '1');
+      const canvasContainer = document.getElementById('pdf-canvas-container');
       const iframeEl = document.getElementById('pdf-preview-iframe');
-      if (!iframeEl) return;
-      iframeEl.style.transform = `scale(${zoom})`;
-      iframeEl.style.transformOrigin = 'top center';
+
+      if (canvasContainer && canvasContainer.children.length > 0) {
+        rebuildPdfPreview();
+        return;
+      }
+      if (iframeEl) {
+        iframeEl.style.transform = `scale(${zoom})`;
+        iframeEl.style.transformOrigin = 'top center';
+      }
     }
 
     function confirmDownloadPdf() {
@@ -2910,9 +3042,234 @@
 
     const HIDDEN_CREWS = ["SHINDI MEGA PURNAMA"];
 
-    function renderTable() {
+    /* ========================================================================
+       DINAMIS RESIZE KOLOM TABEL (JADWAL BULANAN, DAILY REPORT, MAINTENANCE)
+       ======================================================================== */
+    const COL_WIDTH_STORAGE_KEY = 'itb3tv_custom_col_widths_v1';
+    let customColWidths = {};
+
+    try {
+      customColWidths = JSON.parse(localStorage.getItem(COL_WIDTH_STORAGE_KEY) || '{}') || {};
+    } catch (_) {
+      customColWidths = {};
+    }
+
+    function saveCustomColWidths() {
+      try {
+        localStorage.setItem(COL_WIDTH_STORAGE_KEY, JSON.stringify(customColWidths));
+      } catch (_) {}
+    }
+
+    function getScheduleDefaultWidths() {
+      const isMobile = window.innerWidth < 768;
+      return {
+        nama: isMobile ? 105 : 185,
+        // Lebar awal NO. HP / WA diperlebar sedikit agar nomor tidak cepat terpotong
+        hp: isMobile ? 125 : 165,
+        date: isMobile ? 105 : 155
+      };
+    }
+
+    function syncScheduleStickyOffsets() {
+      const table = document.getElementById('schedule-table');
+      if (!table) return;
+
+      const defaults = getScheduleDefaultWidths();
+      const namaWidth = Math.max(75, Number(customColWidths['sched_nama']) || defaults.nama);
+      const hpWidth = Math.max(75, Number(customColWidths['sched_hp']) || defaults.hp);
+
+      table.style.tableLayout = 'fixed';
+
+      let totalWidth = namaWidth + hpWidth;
+      let maxCols = 2;
+
+      table.querySelectorAll('tr').forEach(tr => {
+        if (tr.children.length > maxCols) {
+          maxCols = tr.children.length;
+        }
+
+        const c0 = tr.children[0];
+        const c1 = tr.children[1];
+
+        if (c0) {
+          c0.style.width = `${namaWidth}px`;
+          c0.style.minWidth = `${namaWidth}px`;
+          c0.style.maxWidth = `${namaWidth}px`;
+          c0.style.left = '0px';
+        }
+
+        if (c1 && tr.children.length > 1) {
+          c1.style.width = `${hpWidth}px`;
+          c1.style.minWidth = `${hpWidth}px`;
+          c1.style.maxWidth = `${hpWidth}px`;
+          c1.style.left = `${namaWidth}px`;
+        }
+
+        for (let i = 2; i < tr.children.length; i++) {
+          const cell = tr.children[i];
+          const key = `sched_col_${i}`;
+          const w = Math.max(75, Number(customColWidths[key]) || defaults.date);
+          cell.style.width = `${w}px`;
+          cell.style.minWidth = `${w}px`;
+          cell.style.maxWidth = `${w}px`;
+        }
+      });
+
+      for (let i = 2; i < maxCols; i++) {
+        const key = `sched_col_${i}`;
+        const w = Math.max(75, Number(customColWidths[key]) || defaults.date);
+        totalWidth += w;
+      }
+
+      table.style.width = `${totalWidth}px`;
+    }
+
+    function applyWidthsToStandardTable(tableEl, prefix) {
+      if (!tableEl) return;
+      const headerCells = Array.from(tableEl.querySelectorAll('thead th'));
+      headerCells.forEach((th, idx) => {
+        const key = `${prefix}_${idx}`;
+        const savedW = Number(customColWidths[key]);
+        if (savedW && savedW >= 60) {
+          th.style.width = `${savedW}px`;
+          th.style.minWidth = `${savedW}px`;
+          th.style.maxWidth = `${savedW}px`;
+        }
+      });
+
+      tableEl.querySelectorAll('tbody tr').forEach(tr => {
+        Array.from(tr.children).forEach((td, idx) => {
+          const key = `${prefix}_${idx}`;
+          const savedW = Number(customColWidths[key]);
+          if (savedW && savedW >= 60) {
+            td.style.width = `${savedW}px`;
+            td.style.minWidth = `${savedW}px`;
+            td.style.maxWidth = `${savedW}px`;
+          }
+        });
+      });
+    }
+
+    function attachColumnResizeHandles(tableEl, options = {}) {
+      if (!tableEl) return;
+      const { prefix = 'tbl', minWidth = 70, onResize = null } = options;
+      const thList = Array.from(tableEl.querySelectorAll('thead th'));
+
+      thList.forEach((th, idx) => {
+        if (th.querySelector('.col-resize-handle')) return;
+        th.classList.add('col-resizable');
+
+        const handle = document.createElement('div');
+        handle.className = 'col-resize-handle';
+        handle.title = 'Tarik untuk mengubah lebar kolom (klik 2x untuk reset)';
+
+        let startX = 0;
+        let startWidth = 0;
+        const colKey = options.getKey ? options.getKey(th, idx) : `${prefix}_${idx}`;
+
+        const onPointerMove = (e) => {
+          const clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : startX);
+          const deltaX = clientX - startX;
+          const nextWidth = Math.max(minWidth, Math.round(startWidth + deltaX));
+
+          customColWidths[colKey] = nextWidth;
+          th.style.width = `${nextWidth}px`;
+          th.style.minWidth = `${nextWidth}px`;
+          th.style.maxWidth = `${nextWidth}px`;
+
+          if (typeof onResize === 'function') {
+            onResize(colKey, nextWidth, idx);
+          }
+        };
+
+        const stopResize = () => {
+          handle.classList.remove('is-resizing');
+          document.removeEventListener('pointermove', onPointerMove);
+          document.removeEventListener('pointerup', stopResize);
+          document.removeEventListener('pointercancel', stopResize);
+          document.body.style.cursor = '';
+          saveCustomColWidths();
+        };
+
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const clientX = e.clientX !== undefined ? e.clientX : 0;
+          startX = clientX;
+          startWidth = th.getBoundingClientRect().width || parseInt(th.style.minWidth, 10) || 120;
+
+          handle.classList.add('is-resizing');
+          document.body.style.cursor = 'col-resize';
+          handle.setPointerCapture?.(e.pointerId);
+
+          document.addEventListener('pointermove', onPointerMove);
+          document.addEventListener('pointerup', stopResize);
+          document.addEventListener('pointercancel', stopResize);
+        });
+
+        handle.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          delete customColWidths[colKey];
+          saveCustomColWidths();
+          if (prefix === 'sched') {
+            syncScheduleStickyOffsets();
+          } else {
+            th.style.width = '';
+            th.style.minWidth = '';
+            th.style.maxWidth = '';
+            const tblId = tableEl.id;
+            if (tblId === 'daily-table' && typeof renderDailyTable === 'function') renderDailyTable();
+            if (tblId === 'mnt-table' && typeof renderMaintenanceTable === 'function') renderMaintenanceTable();
+          }
+        });
+
+        th.appendChild(handle);
+      });
+    }
+
+    function enhanceAllResizableTables() {
+      // 1. Jadwal Bulanan
+      const schedTable = document.getElementById('schedule-table');
+      if (schedTable) {
+        attachColumnResizeHandles(schedTable, {
+          prefix: 'sched',
+          minWidth: 75,
+          getKey: (_th, idx) => idx === 0 ? 'sched_nama' : (idx === 1 ? 'sched_hp' : `sched_col_${idx}`),
+          onResize: () => syncScheduleStickyOffsets()
+        });
+        syncScheduleStickyOffsets();
+      }
+
+      // 2. Daily Report
+      const dailyTable = document.getElementById('daily-table');
+      if (dailyTable) {
+        attachColumnResizeHandles(dailyTable, {
+          prefix: 'daily',
+          minWidth: 75,
+          onResize: () => applyWidthsToStandardTable(dailyTable, 'daily')
+        });
+        applyWidthsToStandardTable(dailyTable, 'daily');
+      }
+
+      // 3. Maintenance
+      const mntTable = document.getElementById('mnt-table');
+      if (mntTable) {
+        attachColumnResizeHandles(mntTable, {
+          prefix: 'mnt',
+          minWidth: 75,
+          onResize: () => applyWidthsToStandardTable(mntTable, 'mnt')
+        });
+        applyWidthsToStandardTable(mntTable, 'mnt');
+      }
+    }
+	
+	function renderTable() {
       const headerRow = document.getElementById('table-headers');
       const body = document.getElementById('table-body');
+      const tableEl = document.getElementById('schedule-table');
+      if (!headerRow || !body) return;
+
       headerRow.querySelectorAll('.date-header').forEach(el => el.remove());
 
       const d = new Date(), curYear = d.getFullYear();
@@ -2921,7 +3278,8 @@
 
       globalHeaders.forEach(dateStr => {
         const th = document.createElement('th');
-        th.className = 'p-1.5 md:p-3 border-b-2 border-pink-600 font-bold text-center min-w-[100px] md:min-w-[155px] bg-gray-950 sticky top-0 z-40 date-header text-cyan-400 whitespace-nowrap';
+        // Hindari max-w-[] kaku agar bisa diperlebar bebas saat di-resize
+        th.className = 'p-1.5 md:p-3 border-b-2 border-pink-600 font-bold text-center min-w-[105px] md:min-w-[155px] bg-gray-950 sticky top-0 z-40 date-header text-cyan-400 whitespace-nowrap';
         let content = dateStr;
         if (!isNaN(dateStr) && String(dateStr).trim()) {
           const dayNum = parseInt(dateStr);
@@ -2949,6 +3307,7 @@
 
       if (validCrews.length === 0) {
         body.innerHTML = `<tr><td colspan="${globalHeaders.length + 2}" class="text-center py-12 text-red-500 font-bold uppercase text-xs">DATA_NOT_FOUND PADA TAB ${selectedBulanTab}</td></tr>`;
+        if (typeof enhanceAllResizableTables === 'function') enhanceAllResizableTables();
         return;
       }
 
@@ -2983,15 +3342,15 @@
           `;
         }
 
-        let tdNama = `<td class="p-1.5 md:p-3 border-b border-cyan-900/50 font-bold text-cyan-300 sticky left-0 bg-gray-900 z-30 group-hover:bg-gray-800 uppercase text-[9px] md:text-xs min-w-[95px] max-w-[95px] md:min-w-[180px] md:max-w-[180px] align-middle">
+        let tdNama = `<td class="p-1.5 md:p-3 border-b border-cyan-900/50 font-bold text-cyan-300 sticky left-0 bg-gray-900 z-30 group-hover:bg-gray-800 uppercase text-[9px] md:text-xs align-middle">
           <div class="whitespace-normal break-words leading-tight">${crew.nama}</div>
           ${badgeHtml}
         </td>`;
 
-        let tdHp = `<td class="p-1.5 md:p-3 border-b border-cyan-900/50 sticky left-[95px] md:left-[180px] bg-gray-900 z-30 group-hover:bg-gray-800 text-[9px] md:text-xs min-w-[85px] max-w-[85px] md:min-w-[130px] md:max-w-[130px] align-middle">
-          <a href="https://wa.me/${waNum}?text=Halo%20${encodeURIComponent(crew.nama)},%20pembaruan%20jadwal%20ITB%203TV." target="_blank" class="text-pink-400 hover:text-green-400 flex items-center gap-1">
+        let tdHp = `<td class="p-1.5 md:p-3 border-b border-cyan-900/50 sticky bg-gray-900 z-30 group-hover:bg-gray-800 text-[9px] md:text-xs align-middle">
+          <a href="https://wa.me/${waNum}?text=Halo%20${encodeURIComponent(crew.nama)},%20pembaruan%20jadwal%20ITB%203TV." target="_blank" class="text-pink-400 hover:text-green-400 flex items-center gap-1" title="${crew.hp || ''}">
             <i class="fa-brands fa-whatsapp text-green-400 text-[10px] md:text-xs shrink-0"></i>
-            <span class="truncate">${crew.hp}</span>
+            <span class="break-all leading-tight">${crew.hp || '-'}</span>
           </a>
         </td>`;
 
@@ -3004,7 +3363,7 @@
 
           if (isAdmin) {
             return `
-              <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle min-w-[100px] max-w-[125px] md:min-w-[155px] md:max-w-[185px]">
+              <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
                 <div id="cell-display-${crew.rowIndex}-${dateStr}"
                      onclick="activateCellEdit(${crew.rowIndex}, '${dateStr}', ${colNum})"
                      title="${safeVal || 'Klik untuk ubah jadwal'}"
@@ -3014,7 +3373,7 @@
               </td>`;
           } else {
             return `
-              <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle min-w-[100px] max-w-[125px] md:min-w-[155px] md:max-w-[185px]">
+              <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
                 <div title="${safeVal}"
                      class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/50 border border-cyan-900/30 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-default ${color}">
                   ${displayVal}
@@ -3026,6 +3385,15 @@
         tr.innerHTML = tdNama + tdHp + tdShifts;
         body.appendChild(tr);
       });
+
+      if (tableEl) {
+        tableEl.style.tableLayout = 'fixed';
+        tableEl.style.width = 'max-content';
+      }
+
+      if (typeof enhanceAllResizableTables === 'function') {
+        enhanceAllResizableTables();
+      }
 
       setTimeout(() => scrollToTodayColumn(), 300);
     }
@@ -3178,10 +3546,21 @@
       let list = getFilteredDailyList();
       if (list.length === 0) {
         body.innerHTML = `<tr><td colspan="8" class="text-center py-12 text-cyan-500/70 font-bold font-mono uppercase">BELUM ADA LAPORAN HARIAN / SESUAI FILTER</td></tr>`;
+        const dailyTblEmpty = document.getElementById('daily-table');
+        if (dailyTblEmpty && typeof attachColumnResizeHandles === 'function' && typeof applyWidthsToStandardTable === 'function') {
+          attachColumnResizeHandles(dailyTblEmpty, {
+            prefix: 'daily',
+            minWidth: 75,
+            onResize: () => applyWidthsToStandardTable(dailyTblEmpty, 'daily')
+          });
+          applyWidthsToStandardTable(dailyTblEmpty, 'daily');
+        }
         return;
       }
 
-      list = [...list].sort((a, b) => compareByNewestDate(a, b, ['timestamp', 'tanggal', 'waktu']));
+      if (typeof compareByNewestDate === 'function') {
+        list = [...list].sort((a, b) => compareByNewestDate(a, b, ['timestamp', 'tanggal', 'waktu']));
+      }
 
       list.forEach(row => {
         const tr = document.createElement('tr');
@@ -3189,17 +3568,17 @@
         let act = '';
 
         const crewsInReport = String(row.crewBertugas || '').toUpperCase();
-        const currentCrewName = (currentSession.name || '').toUpperCase();
-        const isMyReport = currentSession.role === 'crew' && crewsInReport.includes(currentCrewName);
+        const currentCrewName = (currentSession?.name || '').toUpperCase();
+        const isMyReport = currentSession?.role === 'crew' && crewsInReport.includes(currentCrewName);
 
         const btnPdf = `<button onclick="previewPDF('daily-single', '${escapeHtml(row.sheetRow)}')" class="px-2 py-1 bg-emerald-950 hover:bg-emerald-900 border border-emerald-500 text-emerald-400 rounded-sm text-[10px] font-bold transition-colors" title="Preview &amp; Export PDF"><i class="fa-solid fa-eye"></i> <i class="fa-solid fa-file-pdf"></i></button>`;
 
-        if (currentSession.role === 'admin') {
+        if (currentSession?.role === 'admin' || currentSession?.role === 'root') {
           act = `<div class="flex items-center justify-center gap-1">
             <button onclick="deleteDailyReport('${escapeHtml(row.sheetRow)}', '${escapeHtml(row.namaProgram || '')}')" class="px-2 py-1 bg-red-950 hover:bg-red-900 border border-red-500 text-red-400 rounded-sm text-[10px] font-bold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
             ${btnPdf}
           </div>`;
-        } else if (currentSession.role === 'crew' && isMyReport) {
+        } else if (currentSession?.role === 'crew' && isMyReport) {
           act = `<div class="flex items-center justify-center gap-1">
             <button onclick="openEditDailyModal('${escapeHtml(row.sheetRow)}', '${escapeHtml(row.namaProgram || '')}', '${escapeHtml(row.lokasi || '')}', '${escapeHtml(formatTime24Hour(row.jamOn))}', '${escapeHtml(formatTime24Hour(row.jamOff))}', '${escapeHtml(row.alat || '')}', '${escapeHtml(row.qty || '')}', '${escapeHtml(row.crewBertugas || '')}', '${escapeHtml(row.catatan || '')}', '${escapeHtml(row.timestamp ? String(row.timestamp).split(' ')[0] : '')}')" class="px-2 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-cyan-300 rounded-sm text-[10px] font-bold transition-colors" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button>
             <button onclick="deleteDailyReport('${escapeHtml(row.sheetRow)}', '${escapeHtml(row.namaProgram || '')}')" class="px-2 py-1 bg-red-950 hover:bg-red-900 border border-red-500 text-red-400 rounded-sm text-[10px] font-bold transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
@@ -3245,6 +3624,16 @@
         `;
         body.appendChild(tr);
       });
+
+      const dailyTbl = document.getElementById('daily-table');
+      if (dailyTbl && typeof attachColumnResizeHandles === 'function' && typeof applyWidthsToStandardTable === 'function') {
+        attachColumnResizeHandles(dailyTbl, {
+          prefix: 'daily',
+          minWidth: 75,
+          onResize: () => applyWidthsToStandardTable(dailyTbl, 'daily')
+        });
+        applyWidthsToStandardTable(dailyTbl, 'daily');
+      }
     }
 
     function filterDailyTable() {
