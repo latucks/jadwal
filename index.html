@@ -482,6 +482,57 @@
     #schedule-table th.sched-sticky-col-1 { z-index: 45 !important; }
     #schedule-table td.sched-sticky-col-0 { z-index: 35 !important; }
     #schedule-table td.sched-sticky-col-1 { z-index: 30 !important; }
+	
+	/* Header nama hari & tanggal tetap di atas saat scroll vertikal */
+	#schedule-table thead th {
+	  position: sticky;
+	  top: 0;
+	  z-index: 35;
+	}
+
+	/* Sudut kiri atas (NAMA CREW & NO. HP / WA di baris header) punya z-index lebih tinggi */
+	#schedule-table thead th:nth-child(1) {
+	  z-index: 55;
+	}
+	#schedule-table thead th:nth-child(2) {
+	  z-index: 50;
+	}
+
+	/* View tabel lebih ringkas & lega di layar HP */
+	@media (max-width: 767px) {
+	  #schedule-table th,
+	  #schedule-table td {
+		padding: 4px 5px;
+		font-size: 11px;
+		line-height: 1.25;
+	  }
+	}
+	
+	#schedule-table thead th {
+	  position: sticky;
+	  top: 0;
+	  z-index: 20;
+	}
+
+	#schedule-table thead th:nth-child(1) {
+	  left: 0;
+	  z-index: 25;
+	}
+
+	#schedule-table thead th:nth-child(2) {
+	  z-index: 22;
+	}
+
+	#schedule-table tbody td:nth-child(1) {
+	  position: sticky;
+	  left: 0;
+	  z-index: 15;
+	}
+
+	#schedule-table tbody td:nth-child(2) {
+	  position: sticky;
+	  z-index: 12;
+	}
   </style>
 </head>
 <body data-theme="cyberpunk" class="min-h-screen flex flex-col bg-[#050a15] text-slate-200 selection:bg-cyan-500 selection:text-gray-950">
@@ -1716,6 +1767,9 @@
       closeGlobalLoginModal();
       updateHeaderAuthUI();
       applySessionUIRender();
+	  if (typeof syncScheduleStickyOffsets === 'function') {
+		  requestAnimationFrame(() => syncScheduleStickyOffsets());
+		}
       if (currentSession.role === 'crew' || currentSession.role === 'admin') {
         if (typeof fetchData === 'function') fetchData();
       }
@@ -3093,14 +3147,13 @@
     }
 
     function getScheduleDefaultWidths() {
-      const isMobile = window.innerWidth < 768;
-      return {
-        nama: isMobile ? 105 : 185,
-        // Lebar awal NO. HP / WA diperlebar sedikit agar nomor tidak cepat terpotong
-        hp: isMobile ? 125 : 165,
-        date: isMobile ? 105 : 155
-      };
-    }
+	  const isMobile = window.innerWidth < 768;
+	  return {
+		nama: isMobile ? 84 : 180,
+		hp: isMobile ? 88 : 150,
+		date: isMobile ? 88 : 155
+	  };
+	}
 
     function syncScheduleStickyOffsets() {
       const table = document.getElementById('schedule-table');
@@ -3405,6 +3458,7 @@
 
         tr.innerHTML = tdNama + tdHp + tdShifts;
         body.appendChild(tr);
+		syncScheduleStickyOffsets();
       });
 
       if (tableEl) {
