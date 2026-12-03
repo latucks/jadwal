@@ -465,6 +465,23 @@
     body[data-theme="corporate"] .col-resize-handle.is-resizing::after {
       background-color: #1d4ed8;
     }
+	
+	/* Kunci kolom 1 (Nama Crew) dan kolom 2 (No. HP / WA) agar selalu sticky saat scroll horizontal */
+    #schedule-table th.sched-sticky-col-0,
+    #schedule-table td.sched-sticky-col-0 {
+      position: sticky !important;
+      left: 0px !important;
+    }
+
+    #schedule-table th.sched-sticky-col-1,
+    #schedule-table td.sched-sticky-col-1 {
+      position: sticky !important;
+    }
+
+    #schedule-table th.sched-sticky-col-0 { z-index: 50 !important; }
+    #schedule-table th.sched-sticky-col-1 { z-index: 45 !important; }
+    #schedule-table td.sched-sticky-col-0 { z-index: 35 !important; }
+    #schedule-table td.sched-sticky-col-1 { z-index: 30 !important; }
   </style>
 </head>
 <body data-theme="cyberpunk" class="min-h-screen flex flex-col bg-[#050a15] text-slate-200 selection:bg-cyan-500 selection:text-gray-950">
@@ -585,12 +602,12 @@
         </div>
       </div>
 
-      <div id="table-scroll-container" class="bg-[#0c1527] border border-cyan-900/80 rounded-sm overflow-x-auto max-h-[65vh]">
-        <table class="w-full border-collapse text-left">
+      <div id="table-scroll-container" class="bg-[#0c1527] border border-cyan-900/80 rounded-sm overflow-auto max-h-[65vh]">
+        <table id="schedule-table" class="border-collapse text-left">
           <thead>
             <tr id="table-headers" class="bg-gray-950 text-cyan-400 text-[10px] md:text-xs uppercase">
-              <th class="p-2 md:p-3 border-b-2 border-pink-600 sticky left-0 top-0 bg-gray-950 z-50 min-w-[95px] md:min-w-[180px]">NAMA CREW</th>
-              <th class="p-2 md:p-3 border-b-2 border-pink-600 sticky left-[95px] md:left-[180px] top-0 bg-gray-950 z-50 min-w-[85px] md:min-w-[130px]">NO. HP / WA</th>
+              <th class="p-2 md:p-3 border-b-2 border-pink-600 sticky left-0 top-0 bg-gray-950 z-50 min-w-[100px] md:min-w-[180px]">NAMA CREW</th>
+              <th class="p-2 md:p-3 border-b-2 border-pink-600 sticky left-[100px] md:left-[180px] top-0 bg-gray-950 z-50 min-w-[115px] md:min-w-[160px]">NO. HP / WA</th>
             </tr>
           </thead>
           <tbody id="table-body" class="divide-y divide-cyan-950/60"></tbody>
@@ -1172,6 +1189,79 @@
       }
     }
 
+    /* ============================================================================
+       SESSION PERSISTENCE & AUTO-SYNC ON REFRESH (CREW & ADMIN)
+       ============================================================================ */
+    function saveActiveSession(sessionObj) {
+      if (!sessionObj || !sessionObj.role || !sessionObj.name) return;
+      currentSession = {
+        role: String(sessionObj.role).toLowerCase().trim(),
+        name: String(sessionObj.name).trim()
+      };
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
+      } catch (e) {}
+    }
+
+    function clearSavedSession() {
+      currentSession = { role: null, name: null };
+      try {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+      try {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+      } catch (e) {}
+    }
+
+    function checkExistingSession() {
+      try {
+        const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.role && parsed.name) {
+            const userRole = String(parsed.role).toLowerCase().trim();
+            const userName = String(parsed.name).trim();
+            if (userRole && userName) {
+              currentSession = { role: userRole, name: userName };
+              forceShowDashboardUI();
+              if (typeof fetchData === 'function') fetchData();
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Gagal membaca sesi tersimpan:", err);
+      }
+      currentSession = { role: null, name: null };
+      forceShowLoginUI();
+    }
+
+    function forceShowDashboardUI() {
+      if (typeof closeGlobalLoginModal === 'function') closeGlobalLoginModal();
+      const loginView = document.getElementById('view-login') || document.getElementById('global-login-modal');
+      const dashboardView = document.getElementById('view-jadwal');
+      if (loginView) {
+        loginView.classList.add('hidden');
+        loginView.classList.remove('flex');
+      }
+      if (dashboardView) {
+        dashboardView.classList.remove('hidden');
+        dashboardView.classList.add('flex');
+      }
+      if (typeof updateHeaderAuthUI === 'function') updateHeaderAuthUI();
+      if (typeof applySessionUIRender === 'function') applySessionUIRender();
+      if (typeof renderTable === 'function') renderTable();
+      if (typeof renderMaintenanceTable === 'function') renderMaintenanceTable();
+    }
+
+    function forceShowLoginUI() {
+      const loginView = document.getElementById('view-login') || document.getElementById('global-login-modal');
+      if (loginView) {
+        loginView.classList.remove('hidden');
+        loginView.classList.add('flex');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       initUiTheme();
 
@@ -1205,70 +1295,9 @@
       }
     });
 
-    function checkExistingSession() {
-      try {
-        const saved = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && parsed.role && parsed.name) {
-            const userRole = String(parsed.role).toLowerCase().trim();
-            if (userRole === 'admin' || userRole === 'root') {
-              localStorage.removeItem(SESSION_STORAGE_KEY);
-              if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
-              currentSession = { role: null, name: null };
-              showToast("Sesi Admin telah berakhir. Silakan login kembali untuk keamanan.", "warning");
-              forceShowLoginUI();
-              return;
-            }
-            currentSession = { role: userRole, name: String(parsed.name).trim() };
-            forceShowDashboardUI();
-            if (typeof fetchData === 'function') fetchData();
-            return;
-          }
-        }
-      } catch (err) {
-        console.error("Gagal membaca sesi tersimpan:", err);
-      }
-      currentSession = { role: null, name: null };
-      forceShowLoginUI();
-    }
-
-    function saveActiveSession(sessionObj) {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
-      currentSession = {
-        role: String(sessionObj.role || '').toLowerCase().trim(),
-        name: String(sessionObj.name || '').trim()
-      };
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentSession));
-    }
-
-    function forceShowDashboardUI() {
-      if (typeof closeGlobalLoginModal === 'function') closeGlobalLoginModal();
-      const loginView = document.getElementById('view-login') || document.getElementById('global-login-modal');
-      const dashboardView = document.getElementById('view-jadwal');
-      if (loginView) {
-        loginView.classList.add('hidden');
-        loginView.classList.remove('flex');
-      }
-      if (dashboardView) {
-        dashboardView.classList.remove('hidden');
-        dashboardView.classList.add('flex');
-      }
-      updateHeaderAuthUI();
-      applySessionUIRender();
-      renderTable();
-      renderMaintenanceTable();
-    }
-
-    function forceShowLoginUI() {
-      const loginView = document.getElementById('view-login') || document.getElementById('global-login-modal');
-      if (loginView) {
-        loginView.classList.remove('hidden');
-        loginView.classList.add('flex');
-      }
-    }
-
+    /* ============================================================================
+       MODALS & ROOT ACCESS
+       ============================================================================ */
     function openCreditTitleModal() {
       const modal = document.getElementById('credit-title-modal');
       const scrollContent = document.getElementById('credit-scroll-content');
@@ -1320,6 +1349,7 @@
         saveActiveSession({ role: 'admin', name: 'SUPER_ROOT_ADMIN' });
         showToast("AKSES ROOT DITERIMA: Selamat datang, Master Surya Ardiansyah.", "success");
         forceShowDashboardUI();
+        if (typeof fetchData === 'function') fetchData();
       } else {
         showToast("AKSES DITOLAK: PIN Root tidak valid.", "error");
       }
@@ -1673,18 +1703,22 @@
           modal.classList.remove('hidden'); modal.classList.add('flex');
           return;
         }
-        currentSession = { role: 'crew', name: crewObj.nama };
+        saveActiveSession({ role: 'crew', name: crewObj.nama });
       } else if (role === 'guest') {
+        clearSavedSession();
         currentSession = { role: 'guest', name: 'GUEST_VIEWER' };
       } else {
         const pin = document.getElementById('modal-admin-pin').value;
         document.getElementById('modal-admin-pin').value = '';
         if (pin !== "3TV2026") return showToast("PIN ADMIN SALAH!", "error");
-        currentSession = { role: 'admin', name: 'MASTER_ADMIN' };
+        saveActiveSession({ role: 'admin', name: 'MASTER_ADMIN' });
       }
       closeGlobalLoginModal();
       updateHeaderAuthUI();
       applySessionUIRender();
+      if (currentSession.role === 'crew' || currentSession.role === 'admin') {
+        if (typeof fetchData === 'function') fetchData();
+      }
     }
 
     async function submitForcedPinChange() {
@@ -1767,11 +1801,9 @@
     }
 
     function logoutSession() {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
-      currentSession = { role: null, name: null };
-      updateHeaderAuthUI();
-      openGlobalLoginModal();
+      clearSavedSession();
+      if (typeof updateHeaderAuthUI === 'function') updateHeaderAuthUI();
+      if (typeof openGlobalLoginModal === 'function') openGlobalLoginModal();
     }
 
     function addAlatRow() {
@@ -3075,23 +3107,19 @@
       if (!table) return;
 
       const defaults = getScheduleDefaultWidths();
-      const namaWidth = Math.max(75, Number(customColWidths['sched_nama']) || defaults.nama);
-      const hpWidth = Math.max(75, Number(customColWidths['sched_hp']) || defaults.hp);
+      const namaWidth = Math.max(80, Number(customColWidths['sched_nama']) || defaults.nama);
+      const hpWidth = Math.max(95, Number(customColWidths['sched_hp']) || defaults.hp);
 
-      table.style.tableLayout = 'fixed';
-
-      let totalWidth = namaWidth + hpWidth;
-      let maxCols = 2;
+      // 'auto' jauh lebih stabil untuk position: sticky pada <td> di browser HP
+      table.style.tableLayout = 'auto';
+      table.style.width = 'max-content';
 
       table.querySelectorAll('tr').forEach(tr => {
-        if (tr.children.length > maxCols) {
-          maxCols = tr.children.length;
-        }
-
         const c0 = tr.children[0];
         const c1 = tr.children[1];
 
         if (c0) {
+          c0.classList.add('sched-sticky-col-0');
           c0.style.width = `${namaWidth}px`;
           c0.style.minWidth = `${namaWidth}px`;
           c0.style.maxWidth = `${namaWidth}px`;
@@ -3099,6 +3127,7 @@
         }
 
         if (c1 && tr.children.length > 1) {
+          c1.classList.add('sched-sticky-col-1');
           c1.style.width = `${hpWidth}px`;
           c1.style.minWidth = `${hpWidth}px`;
           c1.style.maxWidth = `${hpWidth}px`;
@@ -3114,14 +3143,6 @@
           cell.style.maxWidth = `${w}px`;
         }
       });
-
-      for (let i = 2; i < maxCols; i++) {
-        const key = `sched_col_${i}`;
-        const w = Math.max(75, Number(customColWidths[key]) || defaults.date);
-        totalWidth += w;
-      }
-
-      table.style.width = `${totalWidth}px`;
     }
 
     function applyWidthsToStandardTable(tableEl, prefix) {
