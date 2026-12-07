@@ -3507,6 +3507,7 @@
         const newVal = input.value.trim().toUpperCase();
         const updatedColor = getColorClass(newVal);
         displayEl.className = `w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/90 hover:bg-cyan-950/50 border border-cyan-900/70 hover:border-pink-500 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${updatedColor}`;
+        displayEl.setAttribute('data-shift', newVal);
         displayEl.innerText = newVal || '-';
         displayEl.title = newVal || 'Klik untuk ubah jadwal';
         input.replaceWith(displayEl);
