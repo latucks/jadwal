@@ -4240,11 +4240,38 @@
             `).join('') + `</ul>`;
       } else if (type === 'TOP_CREW') {
         titleEl.innerText = `>> DETAIL: TOP CREW RANKING`;
+
+        const isNonProgramItem = (text) => {
+          const clean = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const u = clean.toUpperCase();
+          return (
+            !u ||
+            u === '-' ||
+            /\bOFF\b/i.test(u) ||
+            /\bCUTI\b/i.test(u) ||
+            /\b(MONITORING|MON)\b/i.test(u) ||
+            /\bBAMS\b/i.test(u) ||
+            /\b(MNT|MAINTENANCE)\b/i.test(u)
+          );
+        };
+
         let counts = {};
         validCrews.forEach(c => {
           counts[c.nama] = 0;
-          globalHeaders.forEach(d => { counts[c.nama] += parsePrograms(c.schedule && c.schedule[d]).length; });
+          globalHeaders.forEach(d => {
+            const rawVal = c.schedule && c.schedule[d];
+            const items = (typeof parsePrograms === 'function')
+              ? parsePrograms(rawVal)
+              : [rawVal];
+
+            (Array.isArray(items) ? items : [items]).forEach(item => {
+              if (!isNonProgramItem(item)) {
+                counts[c.nama] += 1;
+              }
+            });
+          });
         });
+
         const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         const maxCount = sorted.length > 0 ? sorted[0][1] : 0;
 
