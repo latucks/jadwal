@@ -532,6 +532,11 @@
 	#schedule-table tbody td:nth-child(2) {
 	  position: sticky;
 	  z-index: 12;
+	}	
+	
+	#schedule-table [data-shift*="OFF" i],
+	#schedule-table [data-shift*="off" i] {
+	  color: #f87171 !important;
 	}
   </style>
 </head>
@@ -3439,6 +3444,7 @@
             return `
               <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
                 <div id="cell-display-${crew.rowIndex}-${dateStr}"
+                     data-shift="${safeVal}"
                      onclick="activateCellEdit(${crew.rowIndex}, '${dateStr}', ${colNum})"
                      title="${safeVal || 'Klik untuk ubah jadwal'}"
                      class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/90 hover:bg-cyan-950/50 border border-cyan-900/70 hover:border-pink-500 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${color}">
@@ -3448,7 +3454,8 @@
           } else {
             return `
               <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
-                <div title="${safeVal}"
+                <div data-shift="${safeVal}"
+                     title="${safeVal}"
                      class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/50 border border-cyan-900/30 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-default ${color}">
                   ${displayVal}
                 </div>
