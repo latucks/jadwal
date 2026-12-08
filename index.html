@@ -3069,6 +3069,7 @@
           const isOffOrMntToday =
             /\bOFF\b/i.test(valToday) ||
             /\bCUTI\b/i.test(valToday) ||
+			/\bBAMS\b/i.test(valToday) ||
             /\b(MNT|MAINTENANCE|MONITORING|MON)\b/i.test(valToday);
 
           if (valToday && valToday !== '-' && !isOffOrMntToday) {
@@ -4073,8 +4074,26 @@
       } else if (type === 'ON_DUTY') {
         titleEl.innerText = `>> DETAIL: ON DUTY (TGL ${today})`;
         let list = [];
-        if (hToday) validCrews.forEach(c => { const v = ((c.schedule && c.schedule[hToday]) || '').trim().toUpperCase(); if (v && v !== 'OFF' && v !== 'MNT') list.push({ name: c.nama, prog: v }); });
-        html = list.length === 0 ? '<p class="text-gray-500">Tidak ada yang bertugas.</p>' : `<ul class="divide-y divide-cyan-900">` + list.map(i => `<li class="py-2 flex justify-between"><span class="font-bold text-green-400">${i.name}</span><span class="text-yellow-400 text-xs">${i.prog}</span></li>`).join('') + `</ul>`;
+        if (hToday) {
+          validCrews.forEach(c => {
+            const rawV = String((c.schedule && c.schedule[hToday]) || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const v = rawV.toUpperCase();
+            const isExcludedDuty =
+              !v ||
+              v === '-' ||
+              /\bOFF\b/i.test(v) ||
+              /\bCUTI\b/i.test(v) ||
+              /\bBAMS\b/i.test(v) ||
+              /\b(MNT|MAINTENANCE|MONITORING|MON)\b/i.test(v);
+
+            if (!isExcludedDuty) {
+              list.push({ name: c.nama, prog: rawV });
+            }
+          });
+        }
+        html = list.length === 0
+          ? '<p class="text-gray-500">Tidak ada yang bertugas.</p>'
+          : `<ul class="divide-y divide-cyan-900">` + list.map(i => `<li class="py-2 flex justify-between"><span class="font-bold text-green-400">${i.name}</span><span class="text-yellow-400 text-xs">${i.prog}</span></li>`).join('') + `</ul>`;
       } else if (type === 'MAINTENANCE') {
         titleEl.innerText = `>> DETAIL: MAINTENANCE & MONITORING (TGL ${today})`;
         let list = [];
@@ -4200,44 +4219,78 @@
             `).join('') + `</ul>`;
       } else if (type === 'PROGRAM_STATS') {
         titleEl.innerText = `>> DETAIL: PROGRAM SIARAN`;
-        let programStats = {};
 
+        const isNonProgramEntry = (text) => {
+          const clean = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const u = clean.toUpperCase();
+          return (
+            !u ||
+            u === '-' ||
+            /\bOFF\b/i.test(u) ||
+            /\bCUTI\b/i.test(u) ||
+            /\b(MONITORING|MON)\b/i.test(u) ||
+            /\bBAMS\b/i.test(u) ||
+            /\b(MNT|MAINTENANCE)\b/i.test(u)
+          );
+        };
+
+        let progMap = {};
         validCrews.forEach(c => {
-          const crewName = String(c.nama || '').trim();
-
           globalHeaders.forEach(d => {
-            parsePrograms(c.schedule && c.schedule[d]).forEach(p => {
-              const cleanProg = String(p || '').trim();
-              if (!cleanProg || cleanProg === '-') return;
+            const rawVal = c.schedule && c.schedule[d];
+            const items = (typeof parsePrograms === 'function')
+              ? parsePrograms(rawVal)
+              : [rawVal];
 
-              if (!programStats[cleanProg]) {
-                programStats[cleanProg] = {
-                  total: 0,
-                  crews: []
+            const cleanDate = String(d || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+            (Array.isArray(items) ? items : [items]).forEach(item => {
+              const cleanProg = String(item || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+              if (isNonProgramEntry(cleanProg)) return;
+
+              const key = cleanProg.toUpperCase();
+              if (!progMap[key]) {
+                progMap[key] = {
+                  name: cleanProg,
+                  count: 0,
+                  crews: new Set(),
+                  dates: new Set()
                 };
               }
-
-              programStats[cleanProg].total += 1;
-
-              if (crewName && !programStats[cleanProg].crews.includes(crewName)) {
-                programStats[cleanProg].crews.push(crewName);
-              }
+              progMap[key].count += 1;
+              if (c.nama) progMap[key].crews.add(c.nama.trim());
+              if (cleanDate) progMap[key].dates.add(cleanDate);
             });
           });
         });
 
-        const entries = Object.entries(programStats).sort((a, b) => b[1].total - a[1].total);
-        html = entries.length === 0
-          ? '<p class="text-gray-500">Belum ada program.</p>'
-          : `<ul class="divide-y divide-cyan-900">` + entries.map(([prog, info]) => `
-              <li class="py-2 flex items-start justify-between gap-3 font-bold">
-                <div class="shrink-0">
-                  <div class="text-green-400">${prog}</div>
-                  <div class="text-[11px] text-amber-300/90 font-mono mt-0.5">TOTAL: ${info.total}X</div>
-                </div>
-                <div class="text-cyan-300 text-xs sm:text-sm text-right">${info.crews.join(', ') || '-'}</div>
-              </li>
-            `).join('') + `</ul>`;
+        const sortedProgs = Object.values(progMap).sort((a, b) => b.count - a.count);
+
+        html = sortedProgs.length === 0
+          ? '<p class="text-gray-500">Tidak ada data program.</p>'
+          : `<ul class="divide-y divide-cyan-900">` + sortedProgs.map(p => {
+              const sortedDates = Array.from(p.dates).sort((a, b) => {
+                const numA = parseInt(a.replace(/\D+/g, ''), 10);
+                const numB = parseInt(b.replace(/\D+/g, ''), 10);
+                if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+                return String(a).localeCompare(String(b));
+              });
+              const dateNote = sortedDates.length > 0 ? `TGL: ${sortedDates.join(', ')}` : 'TGL: -';
+              const crewNames = Array.from(p.crews).join(', ') || '-';
+
+              return `
+                <li class="py-2.5 min-w-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                      <span class="font-bold text-green-400 break-words">${p.name}</span>
+                      <span class="text-[11px] text-slate-400 font-normal break-words">(${dateNote})</span>
+                    </div>
+                    <span class="text-[11px] font-bold text-amber-300 shrink-0">TOTAL: ${p.count}X</span>
+                  </div>
+                  <div class="text-xs text-cyan-300 mt-1 break-words leading-relaxed">${crewNames}</div>
+                </li>
+              `;
+            }).join('') + `</ul>`;            
       } else if (type === 'TOP_CREW') {
         titleEl.innerText = `>> DETAIL: TOP CREW RANKING`;
 
