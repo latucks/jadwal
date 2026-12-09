@@ -342,6 +342,28 @@
     body[data-theme="corporate"] #toast-container .toast-info { border-left-color: #1d4ed8 !important; }
     body[data-theme="corporate"] #toast-container .toast-info .toast-title,
     body[data-theme="corporate"] #toast-container .toast-info .toast-icon { color: #1d4ed8 !important; }
+	/* Sel Jadwal CUTI & SAKIT / IZIN pada Tema Corporate (Terang) */
+    body[data-theme="corporate"] #schedule-table [data-shift*="CUTI" i] {
+      background-color: #f3e8ff !important;
+      border-color: #9333ea !important;
+      color: #6b21a8 !important;
+    }
+    body[data-theme="corporate"] #schedule-table [data-shift*="CUTI" i]:hover {
+      background-color: #e9d5ff !important;
+      border-color: #7e22ce !important;
+    }
+
+    body[data-theme="corporate"] #schedule-table [data-shift*="SAKIT" i],
+    body[data-theme="corporate"] #schedule-table [data-shift*="IZIN" i] {
+      background-color: #fef9c3 !important;
+      border-color: #ca8a04 !important;
+      color: #854d0e !important;
+    }
+    body[data-theme="corporate"] #schedule-table [data-shift*="SAKIT" i]:hover,
+    body[data-theme="corporate"] #schedule-table [data-shift*="IZIN" i]:hover {
+      background-color: #fef08a !important;
+      border-color: #a16207 !important;
+    }
 
     /* Tema Broadcast (Navy & Gold): latar navy gelap + aksen sky & gold terang */
     body[data-theme="broadcast"] #toast-container .app-toast {
@@ -784,7 +806,7 @@
       <div class="bg-[#0c1527] border border-pink-800/80 p-3 rounded-sm flex flex-wrap items-center gap-2">
         <div class="relative flex-1 min-w-[200px]">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-pink-400 text-xs"></i>
-          <input type="text" id="logs-search-input" onkeyup="filterLogsTable()" placeholder="CARI PELAKU, MODUL, AKSI, KETERANGAN..." class="w-full bg-gray-950 border border-pink-800 pl-8 pr-3 py-1.5 text-xs text-pink-200 rounded-sm uppercase focus:outline-none">
+          <input type="text" id="logs-search-input" onkeyup="filterLogsTable()" placeholder="CARI CREW, MODUL, AKSI, KETERANGAN..." class="w-full bg-gray-950 border border-pink-800 pl-8 pr-3 py-1.5 text-xs text-pink-200 rounded-sm uppercase focus:outline-none">
         </div>
         <div class="flex items-center gap-1.5">
           <input type="date" id="log-date-from" onchange="filterLogsTable()" class="bg-gray-950 border border-pink-800 px-2 py-1 text-xs text-pink-200 rounded-sm">
@@ -800,7 +822,7 @@
               <th class="p-3 border-b-2 border-yellow-500">WAKTU</th>
               <th class="p-3 border-b-2 border-yellow-500">MODUL</th>
               <th class="p-3 border-b-2 border-yellow-500">AKSI</th>
-              <th class="p-3 border-b-2 border-yellow-500">PELAKU</th>
+              <th class="p-3 border-b-2 border-yellow-500">CREW</th>
               <th class="p-3 border-b-2 border-yellow-500">KETERANGAN</th>
             </tr>
           </thead>
@@ -3377,6 +3399,28 @@
       }
     }
 	
+	function getStatusBoxClass(val, isEditable = false) {
+      const clean = String(val || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+      if (!clean || clean === '-') {
+        return isEditable
+          ? 'bg-gray-950/90 hover:bg-cyan-950/50 border-cyan-900/70 hover:border-pink-500'
+          : 'bg-gray-950/50 border-cyan-900/30';
+      }
+      if (/\bCUTI\b/i.test(clean)) {
+        return isEditable
+          ? 'bg-purple-950/45 hover:bg-purple-900/55 border-purple-400/80 hover:border-purple-300'
+          : 'bg-purple-950/40 border-purple-400/70';
+      }
+      if (/\b(SAKIT|IZIN)\b/i.test(clean)) {
+        return isEditable
+          ? 'bg-yellow-950/40 hover:bg-yellow-900/50 border-yellow-400/80 hover:border-yellow-300'
+          : 'bg-yellow-950/35 border-yellow-400/70';
+      }
+      return isEditable
+        ? 'bg-gray-950/90 hover:bg-cyan-950/50 border-cyan-900/70 hover:border-pink-500'
+        : 'bg-gray-950/50 border-cyan-900/30';
+    }
+	
 	function renderTable() {
       const headerRow = document.getElementById('table-headers');
       const body = document.getElementById('table-body');
@@ -3475,22 +3519,24 @@
           const safeVal = String(val).replace(/"/g, '&quot;');
 
           if (isAdmin) {
+            const boxClass = getStatusBoxClass(val, true);
             return `
               <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
                 <div id="cell-display-${crew.rowIndex}-${dateStr}"
                      data-shift="${safeVal}"
                      onclick="activateCellEdit(${crew.rowIndex}, '${dateStr}', ${colNum})"
                      title="${safeVal || 'Klik untuk ubah jadwal'}"
-                     class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/90 hover:bg-cyan-950/50 border border-cyan-900/70 hover:border-pink-500 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${color}">
+                     class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center ${boxClass} border rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${color}">
                   ${displayVal}
                 </div>
               </td>`;
           } else {
+            const boxClass = getStatusBoxClass(val, false);
             return `
               <td class="p-1 md:p-1.5 border-b border-cyan-900/40 text-center align-middle">
                 <div data-shift="${safeVal}"
                      title="${safeVal}"
-                     class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/50 border border-cyan-900/30 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-default ${color}">
+                     class="w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center ${boxClass} border rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-default ${color}">
                   ${displayVal}
                 </div>
               </td>`;
@@ -3540,7 +3586,8 @@
         isCommitted = true;
         const newVal = input.value.trim().toUpperCase();
         const updatedColor = getColorClass(newVal);
-        displayEl.className = `w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center bg-gray-950/90 hover:bg-cyan-950/50 border border-cyan-900/70 hover:border-pink-500 rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${updatedColor}`;
+        const updatedBoxClass = getStatusBoxClass(newVal, true);
+        displayEl.className = `w-full min-h-[30px] md:min-h-[34px] flex items-center justify-center ${updatedBoxClass} border rounded-sm px-1.5 py-1 text-[9px] md:text-[11px] font-bold uppercase whitespace-normal break-words leading-snug cursor-pointer transition-all ${updatedColor}`;
         displayEl.setAttribute('data-shift', newVal);
         displayEl.innerText = newVal || '-';
         displayEl.title = newVal || 'Klik untuk ubah jadwal';
