@@ -560,6 +560,82 @@
 	#schedule-table [data-shift*="off" i] {
 	  color: #f87171 !important;
 	}
+	
+	/* Animasi & Layout Split Popup Detail Program Stats + Profil Crew */
+@keyframes crewProfileZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes crewProfileContentFade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.crew-profile-zoom-in {
+  animation: crewProfileZoomIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.crew-profile-fade-in {
+  animation: crewProfileContentFade 0.24s ease-out forwards;
+}
+
+#detail-modal-wrapper {
+  transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#detail-modal-main {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), width 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Penyesuaian Tema Corporate untuk Panel Profil Crew */
+body.theme-corporate #crew-profile-panel,
+[data-theme="corporate"] #crew-profile-panel {
+  background-color: #ffffff !important;
+  border-color: #0284c7 !important;
+  color: #1e293b !important;
+}
+
+body.theme-corporate #crew-profile-panel .crew-prof-title,
+[data-theme="corporate"] #crew-profile-panel .crew-prof-title {
+  color: #0369a1 !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.theme-corporate #crew-profile-panel .crew-prof-card,
+[data-theme="corporate"] #crew-profile-panel .crew-prof-card {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+body.theme-corporate #crew-profile-panel .crew-prof-name,
+[data-theme="corporate"] #crew-profile-panel .crew-prof-name {
+  color: #0f172a !important;
+}
+
+body.theme-corporate #crew-profile-panel .crew-prof-prog,
+[data-theme="corporate"] #crew-profile-panel .crew-prof-prog {
+  color: #047857 !important;
+}
+
+body.theme-corporate #crew-profile-panel .crew-prof-date,
+[data-theme="corporate"] #crew-profile-panel .crew-prof-date {
+  background-color: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+}
   </style>
 </head>
 <body data-theme="cyberpunk" class="min-h-screen flex flex-col bg-[#050a15] text-slate-200 selection:bg-cyan-500 selection:text-gray-950">
@@ -1126,13 +1202,36 @@
   </div>
 
   <!-- MODAL: DETAIL STATS -->
-  <div id="detail-modal" class="fixed inset-0 bg-gray-950/85 backdrop-blur-sm hidden items-center justify-center z-50 p-3">
-    <div class="bg-gray-900 border-2 border-cyan-400 rounded-sm p-4 md:p-6 w-full max-w-lg">
-      <h3 id="modal-title" class="text-sm md:text-base font-bold text-cyan-400 mb-4 uppercase tracking-widest border-b border-cyan-500/30 pb-2">&gt;&gt; STATS_DETAIL</h3>
-      <div id="modal-content" class="max-h-[60vh] overflow-y-auto space-y-2 text-xs md:text-sm text-slate-300 pr-1"></div>
-      <div class="flex justify-end pt-3 mt-3 border-t border-cyan-900">
-        <button onclick="closeDetailModal()" class="px-4 py-2 bg-cyan-600 text-gray-950 rounded-sm text-xs font-bold uppercase">TUTUP</button>
+  <div id="detail-modal" class="fixed inset-0 bg-gray-950/85 backdrop-blur-sm hidden items-center justify-center z-50 p-3 overflow-y-auto">
+    <div id="detail-modal-wrapper" class="w-full max-w-lg flex flex-col md:flex-row items-stretch justify-center gap-3 md:gap-4 my-auto">
+      
+      <!-- POPUP KIRI: UTAMA -->
+      <div id="detail-modal-main" class="bg-gray-900 border-2 border-cyan-400 rounded-sm p-4 md:p-6 w-full flex flex-col justify-between shadow-2xl">
+        <div>
+          <h3 id="modal-title" class="text-sm md:text-base font-bold text-cyan-400 mb-4 uppercase tracking-widest border-b border-cyan-500/30 pb-2">&gt;&gt; STATS_DETAIL</h3>
+          <div id="modal-content" class="max-h-[60vh] overflow-y-auto space-y-2 text-xs md:text-sm text-slate-300 pr-1"></div>
+        </div>
+        <div class="flex justify-end pt-3 mt-3 border-t border-cyan-900">
+          <button onclick="closeDetailModal()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-gray-950 rounded-sm text-xs font-bold uppercase transition-colors">TUTUP</button>
+        </div>
       </div>
+
+      <!-- POPUP KANAN: PROFILE CREW (MUNCUL SAAT NAMA CREW DIKLIK) -->
+      <div id="crew-profile-panel" class="hidden bg-gray-900 border-2 border-pink-500 rounded-sm p-4 md:p-6 w-full md:w-1/2 flex-col justify-between shadow-2xl">
+        <div>
+          <div class="crew-prof-title flex items-center justify-between gap-2 mb-4 border-b border-pink-500/30 pb-2">
+            <h3 class="text-sm md:text-base font-bold text-pink-400 uppercase tracking-widest">&gt;&gt; PROFILE CREW</h3>
+            <button type="button" onclick="closeCrewProfilePanel()" class="text-[11px] px-2 py-0.5 rounded-sm bg-gray-800 hover:bg-pink-950 text-slate-300 hover:text-pink-300 border border-slate-700 transition-colors" title="Tutup Panel Profil">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div id="crew-profile-body" class="max-h-[60vh] overflow-y-auto space-y-3 text-xs md:text-sm text-slate-300 pr-1"></div>
+        </div>
+        <div class="flex justify-end pt-3 mt-3 border-t border-pink-900/60">
+          <button type="button" onclick="closeCrewProfilePanel()" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white rounded-sm text-xs font-bold uppercase transition-colors">TUTUP PROFIL</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -2082,7 +2181,13 @@
       if (st === 'ANTREAN') newStatus = 'SEDANG DIPERBAIKI';
       else if (st === 'SEDANG DIPERBAIKI' || st === 'MAINTENANCE') newStatus = 'MONITORING';
       else if (st === 'MONITORING') {
-        const ok = await showConfirmModal("Apakah pengamatan/monitoring perbaikan telah SELESAI?");
+        const ok = await showConfirmModal({
+          title: 'KONFIRMASI SELESAI MONITORING',
+          message: 'Apakah pengamatan/monitoring perbaikan telah SELESAI?',
+          confirmText: 'YA, SELESAI',
+          variant: 'success',
+          confirmClass: 'px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase rounded-sm transition-colors'
+        });
         if (!ok) return;
         newStatus = 'SELESAI';
       } else if (st === 'SELESAI' || st === 'RESOLVED') newStatus = 'ANTREAN';
@@ -2254,100 +2359,7 @@
       if (typeof updateMntCounters === 'function') updateMntCounters();
       attachMntResize();
     }
-
-    function renderMaintenanceTable(dataToRender = null) {
-      const tbody = document.getElementById('mnt-table-body');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      const baseData = dataToRender !== null ? dataToRender : globalMaintenanceData;
-      if (!baseData || baseData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-cyan-500/70 font-bold font-mono uppercase">TIDAK ADA LAPORAN MAINTENANCE TERSEDIA / SESUAI FILTER</td></tr>';
-        if (typeof updateMntCounters === 'function') updateMntCounters();
-        return;
-      }
-
-      const isAdmin = currentSession && (currentSession.role === 'admin' || currentSession.role === 'root');
-      const isCrew = currentSession && currentSession.role === 'crew';
-
-      let displayedData = [...baseData];
-      if (isCrew && currentSession.name) {
-        displayedData = displayedData.filter(item =>
-          item.teknisi && item.teknisi.toUpperCase().includes(currentSession.name.toUpperCase())
-        );
-      }
-
-      if (displayedData.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-12 text-gray-500 font-bold font-mono uppercase">TIDAK ADA LAPORAN MAINTENANCE UNTUK AKUN ANDA</td></tr>';
-        if (typeof updateMntCounters === 'function') updateMntCounters();
-        return;
-      }
-
-      // Urutkan berdasarkan tanggal & waktu terbaru di atas
-      if (typeof compareByNewestDate === 'function') {
-        displayedData.sort((a, b) => compareByNewestDate(a, b, ['timestamp', 'waktuLapor', 'tanggal']));
-      }
-
-      const safeStr = (str) => String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-
-      displayedData.forEach(item => {
-        const statusUpper = String(item.status || 'ANTREAN').toUpperCase();
-        let badgeHTML = '';
-        if (statusUpper.includes('DIPERBAIKI') || statusUpper.includes('REPAIR') || statusUpper.includes('RUSAK')) {
-          badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-mono font-bold bg-amber-950/80 text-amber-300 border border-amber-500/60 rounded-sm tracking-wider"><i class="fa-solid fa-wrench text-[8px] animate-spin"></i> SEDANG DIPERBAIKI</span>`;
-        } else if (statusUpper.includes('MONITORING') || statusUpper.includes('PANTAU')) {
-          badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-mono font-bold bg-cyan-950/80 text-cyan-300 border border-cyan-500/60 rounded-sm tracking-wider"><i class="fa-solid fa-eye text-[8px]"></i> MONITORING</span>`;
-        } else if (statusUpper.includes('SELESAI') || statusUpper.includes('RESOLVED') || statusUpper.includes('OK')) {
-          badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-mono font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/60 rounded-sm tracking-wider"><i class="fa-solid fa-circle-check text-[8px]"></i> SELESAI</span>`;
-        } else {
-          badgeHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[9px] font-mono font-bold bg-blue-950/80 text-blue-300 border border-blue-500/60 rounded-sm tracking-wider"><i class="fa-solid fa-clock text-[8px]"></i> ANTREAN</span>`;
-        }
-
-        const rowIdStr = String(item.sheetRow || '');
-        let actionBtn = '';
-        if (statusUpper === 'ANTREAN' || statusUpper === 'MONITORING') {
-          actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-400 text-blue-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">PROSES</button>`;
-        } else if (statusUpper === 'SEDANG DIPERBAIKI') {
-          actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-yellow-950 hover:bg-yellow-900 border border-yellow-400 text-yellow-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">SELESAIKAN</button>`;
-        } else {
-          actionBtn = `<span class="text-emerald-400 font-bold font-mono text-[10px] uppercase tracking-wider">&gt;&gt; RESOLVED</span>`;
-        }
-
-        let controlBtns = '';
-        if (isAdmin || isCrew) {
-          controlBtns = `
-            <button onclick="openEditMntModal('${rowIdStr}', '${safeStr(item.namaAlat)}', '${safeStr(item.lokasi)}', '${safeStr(item.kendala)}', '${safeStr(item.teknisi)}')" class="px-2 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-cyan-300 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Edit"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteMntReport('${rowIdStr}', '${safeStr(item.namaAlat)}')" class="px-2 py-1 bg-red-950 hover:bg-red-900 border border-red-500 text-red-400 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
-            ${actionBtn}
-          `;
-        }
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-blue-950/30 border-b border-blue-950/40 text-xs font-mono transition-colors';
-        tr.innerHTML = `
-          <td class="p-3 text-cyan-400 font-mono">${typeof formatCleanTimestamp === 'function' ? formatCleanTimestamp(item.timestamp || item.waktuLapor) : (item.timestamp || item.waktuLapor || '-')}</td>
-          <td class="p-3 font-bold text-white uppercase">${item.namaAlat || '-'}</td>
-          <td class="p-3 text-cyan-300 uppercase">${item.lokasi || '-'}</td>
-          <td class="p-3 text-yellow-300 uppercase">${item.kendala || '-'}</td>
-          <td class="p-3 text-pink-400 font-bold uppercase">${item.teknisi || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${badgeHTML}</td>
-          <td class="p-3 text-center flex items-center justify-center gap-1.5 flex-wrap">${controlBtns}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      if (typeof updateMntCounters === 'function') updateMntCounters();
-	  const mntTbl = document.getElementById('mnt-table');
-		if (mntTbl) {
-		  attachColumnResizeHandles(mntTbl, {
-			prefix: 'mnt',
-			minWidth: 75,
-			onResize: () => applyWidthsToStandardTable(mntTbl, 'mnt')
-		  });
-		  applyWidthsToStandardTable(mntTbl, 'mnt');
-		}
-    }
-		
+    	
 	function updateMntCounters() {
       let queue = 0, repair = 0, done = 0;
       globalMaintenanceData.forEach(item => {
@@ -3474,15 +3486,35 @@
         let waNum = (crew.hp || '').replace(/\D/g, '');
         if (waNum.startsWith('0')) waNum = '62' + waNum.slice(1);
 
-        let mntCount = 0, offCount = 0, progCount = 0, adminBamsCount = 0, monitoringCount = 0;
+        let mntCount = 0, offCount = 0, progCount = 0, adminBamsCount = 0, monitoringCount = 0, cutiCount = 0, sakitIzinCount = 0;
         if (crew.schedule) {
-          Object.values(crew.schedule).forEach(val => {
-            const v = String(val).trim().toUpperCase();
-            if (v === 'MNT') mntCount++;
-            else if (v === 'OFF') offCount++;
-            else if (v.includes('ADMIN BAMS')) adminBamsCount++;
-            else if (v.includes('MONITORING')) monitoringCount++;
-            else if (v && v !== '-') progCount++;
+          globalHeaders.forEach(dateStr => {
+            const rawVal = crew.schedule[dateStr];
+            const clean = String(rawVal || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+            const v = clean.toUpperCase();
+            if (!v || v === '-') return;
+
+            if (/\b(MNT|MAINTENANCE)\b/i.test(v)) {
+              mntCount++;
+            } else if (/\bOFF\b/i.test(v)) {
+              offCount++;
+            } else if (/\bCUTI\b/i.test(v)) {
+              cutiCount++;
+            } else if (/\b(SAKIT|IZIN)\b/i.test(v)) {
+              sakitIzinCount++;
+            } else if (/\bADMIN\s*BAMS\b/i.test(v) || /\bBAMS\b/i.test(v)) {
+              adminBamsCount++;
+            } else if (/\b(MONITORING|MON)\b/i.test(v)) {
+              monitoringCount++;
+            } else {
+              const items = (typeof parsePrograms === 'function') ? parsePrograms(rawVal) : [clean];
+              const validProgs = (Array.isArray(items) ? items : [items]).filter(it => {
+                const u = String(it || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+                return u && u !== '-' &&
+                  !/\b(OFF|CUTI|SAKIT|IZIN|MNT|MAINTENANCE|MONITORING|MON|BAMS)\b/i.test(u);
+              });
+              progCount += validProgs.length;
+            }
           });
         }
 
@@ -3493,6 +3525,8 @@
               <span class="text-[7px] md:text-[8px] bg-cyan-950 text-cyan-300 border border-cyan-800 px-1 py-0.5 rounded-sm font-mono" title="Total Program">P:${progCount}</span>
               <span class="text-[7px] md:text-[8px] bg-amber-950 text-amber-300 border border-amber-800 px-1 py-0.5 rounded-sm font-mono" title="Maintenance">MNT:${mntCount}</span>
               <span class="text-[7px] md:text-[8px] bg-gray-900 text-gray-400 border border-gray-700 px-1 py-0.5 rounded-sm font-mono" title="OFF">OFF:${offCount}</span>
+              ${cutiCount > 0 ? `<span class="text-[7px] md:text-[8px] bg-purple-950 text-purple-300 border border-purple-700 px-1 py-0.5 rounded-sm font-mono" title="Cuti">CUTI:${cutiCount}</span>` : ''}
+              ${sakitIzinCount > 0 ? `<span class="text-[7px] md:text-[8px] bg-yellow-950 text-yellow-300 border border-yellow-700 px-1 py-0.5 rounded-sm font-mono" title="Sakit / Izin">S/I:${sakitIzinCount}</span>` : ''}
               ${adminBamsCount > 0 ? `<span class="text-[7px] md:text-[8px] bg-pink-950 text-pink-300 border border-pink-800 px-1 py-0.5 rounded-sm font-mono" title="Admin BAMS">BAMS:${adminBamsCount}</span>` : ''}
               ${monitoringCount > 0 ? `<span class="text-[7px] md:text-[8px] bg-emerald-950 text-emerald-300 border border-emerald-800 px-1 py-0.5 rounded-sm font-mono" title="Monitoring">MON:${monitoringCount}</span>` : ''}
             </div>
@@ -3624,6 +3658,7 @@
       const oldVal = crewObj.schedule[dateStr] || '';
       crewObj.schedule[dateStr] = upper;
       updateDashboardCardsAndRunningText();
+	  renderTable();
 
       let waNum = (crewObj.hp || '').replace(/\D/g, '');
       if (waNum.startsWith('0')) waNum = '62' + waNum.slice(1);
@@ -4115,7 +4150,13 @@
           ? `${summaryHtml}<p class="text-gray-500">Tidak ada data crew.</p>`
           : summaryHtml + `<ul class="divide-y divide-cyan-900">` + visibleCrews.map((c, idx) => {
               const crewLabel = c.nama || c.name || '-';
-              return `<li class="py-2 flex justify-between items-center gap-3"><span class="font-bold text-cyan-300">${idx + 1}. ${crewLabel}</span><span class="text-pink-400 text-xs">${c.hp || '-'}</span></li>`;
+              const rawHp = String(c.hp || '').trim();
+              const cleanDigits = rawHp.replace(/\D/g, '');
+              const waNumber = cleanDigits.startsWith('0') ? '62' + cleanDigits.slice(1) : cleanDigits;
+              const waHtml = waNumber
+                ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-pink-400 hover:text-emerald-400 text-xs font-mono underline decoration-pink-500/40 hover:decoration-emerald-400 transition-colors" title="Chat WhatsApp ${crewLabel}"><i class="fa-brands fa-whatsapp text-emerald-400"></i><span>${rawHp}</span></a>`
+                : `<span class="text-gray-500 text-xs">-</span>`;
+              return `<li class="py-2 flex justify-between items-center gap-3"><span class="font-bold text-cyan-300">${idx + 1}. ${crewLabel}</span>${waHtml}</li>`;
             }).join('') + `</ul>`;
       
       } else if (type === 'ON_DUTY') {
@@ -4130,17 +4171,34 @@
               v === '-' ||
               /\bOFF\b/i.test(v) ||
               /\bCUTI\b/i.test(v) ||
+              /\b(SAKIT|IZIN)\b/i.test(v) ||
               /\bBAMS\b/i.test(v) ||
               /\b(MNT|MAINTENANCE|MONITORING|MON)\b/i.test(v);
 
             if (!isExcludedDuty) {
-              list.push({ name: c.nama, prog: rawV });
+              list.push({ name: c.nama, hp: c.hp, prog: rawV });
             }
           });
         }
         html = list.length === 0
           ? '<p class="text-gray-500">Tidak ada yang bertugas.</p>'
-          : `<ul class="divide-y divide-cyan-900">` + list.map(i => `<li class="py-2 flex justify-between"><span class="font-bold text-green-400">${i.name}</span><span class="text-yellow-400 text-xs">${i.prog}</span></li>`).join('') + `</ul>`;
+          : `<ul class="divide-y divide-cyan-900">` + list.map(i => {
+              const rawHp = String(i.hp || '').trim();
+              const cleanDigits = rawHp.replace(/\D/g, '');
+              const waNumber = cleanDigits.startsWith('0') ? '62' + cleanDigits.slice(1) : cleanDigits;
+              const waHtml = waNumber
+                ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-pink-400 hover:text-emerald-400 text-[11px] font-mono underline decoration-pink-500/40 hover:decoration-emerald-400 transition-colors mt-0.5" title="Chat WhatsApp ${i.name}"><i class="fa-brands fa-whatsapp text-emerald-400"></i><span>${rawHp}</span></a>`
+                : '';
+              return `
+                <li class="py-2 flex items-start justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-green-400">${i.name}</div>
+                    ${waHtml}
+                  </div>
+                  <span class="text-yellow-400 text-xs text-right">${i.prog}</span>
+                </li>
+              `;
+            }).join('') + `</ul>`;
       } else if (type === 'MAINTENANCE') {
         titleEl.innerText = `>> DETAIL: MAINTENANCE & MONITORING (TGL ${today})`;
         let list = [];
@@ -4156,6 +4214,7 @@
             if (isMnt || isMon) {
               list.push({
                 name: c.nama,
+                hp: c.hp,
                 statusLabel: isMon ? 'MONITORING' : 'MAINTENANCE',
                 isMon: isMon,
                 note: isMon ? 'Monitoring DB SERVER, Alat Stay Studio dan Logistik' : ''
@@ -4177,15 +4236,24 @@
 
         html = list.length === 0
           ? `${summaryHtml}<p class="text-gray-500">Tidak ada maintenance atau monitoring hari ini.</p>`
-          : summaryHtml + `<ul class="divide-y divide-cyan-900">` + list.map(item => `
-              <li class="py-2 flex items-start justify-between gap-3 font-bold">
-                <div>
-                  <div class="${item.isMon ? 'text-emerald-300' : 'text-blue-400'}">${item.name}</div>
-                  ${item.isMon ? `<div class="text-[11px] text-amber-300/95 font-normal mt-0.5">Catatan: ${item.note}</div>` : ''}
-                </div>
-                <span class="text-xs px-2 py-0.5 rounded-sm border shrink-0 ${item.isMon ? 'bg-emerald-950/70 border-emerald-700/70 text-emerald-300' : 'bg-blue-950/70 border-blue-800/70 text-blue-400'}">${item.statusLabel}</span>
-              </li>
-            `).join('') + `</ul>`;
+          : summaryHtml + `<ul class="divide-y divide-cyan-900">` + list.map(item => {
+              const rawHp = String(item.hp || '').trim();
+              const cleanDigits = rawHp.replace(/\D/g, '');
+              const waNumber = cleanDigits.startsWith('0') ? '62' + cleanDigits.slice(1) : cleanDigits;
+              const waHtml = waNumber
+                ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-pink-400 hover:text-emerald-400 text-[11px] font-mono font-normal underline decoration-pink-500/40 hover:decoration-emerald-400 transition-colors mt-0.5" title="Chat WhatsApp ${item.name}"><i class="fa-brands fa-whatsapp text-emerald-400"></i><span>${rawHp}</span></a>`
+                : '';
+              return `
+                <li class="py-2 flex items-start justify-between gap-3 font-bold">
+                  <div>
+                    <div class="${item.isMon ? 'text-emerald-300' : 'text-blue-400'}">${item.name}</div>
+                    ${waHtml}
+                    ${item.isMon ? `<div class="text-[11px] text-amber-300/95 font-normal mt-0.5">Catatan: ${item.note}</div>` : ''}
+                  </div>
+                  <span class="text-xs px-2 py-0.5 rounded-sm border shrink-0 ${item.isMon ? 'bg-emerald-950/70 border-emerald-700/70 text-emerald-300' : 'bg-blue-950/70 border-blue-800/70 text-blue-400'}">${item.statusLabel}</span>
+                </li>
+              `;
+            }).join('') + `</ul>`;
       } else if (type === 'OFF') {
         titleEl.innerText = `>> DETAIL: OFF (TGL ${today})`;
         let list = [];
@@ -4234,7 +4302,7 @@
       } else if (type === 'PROG_TODAY') {
         titleEl.innerText = `>> DETAIL: PROGRAM TODAY (TGL ${today})`;
         let groupedCrews = {};
-        const excludedProgTodayRegex = /\b(OFF|MONITORING|BAMS|MNT|MON)\b/i;
+        const excludedProgTodayRegex = /\b(OFF|CUTI|SAKIT|IZIN|MONITORING|MAINTENANCE|BAMS|MNT|MON)\b/i;
 
         if (hToday) {
           validCrews.forEach(c => {
@@ -4248,8 +4316,8 @@
               if (!groupedCrews[cleanProg]) {
                 groupedCrews[cleanProg] = [];
               }
-              if (!groupedCrews[cleanProg].includes(crewName)) {
-                groupedCrews[cleanProg].push(crewName);
+              if (!groupedCrews[cleanProg].some(item => item.name === crewName)) {
+                groupedCrews[cleanProg].push({ name: crewName, hp: c.hp });
               }
             });
           });
@@ -4258,14 +4326,32 @@
         const entries = Object.entries(groupedCrews).sort((a, b) => b[1].length - a[1].length);
         html = entries.length === 0
           ? '<p class="text-gray-500">Belum ada program hari ini.</p>'
-          : `<ul class="divide-y divide-cyan-900">` + entries.map(([prog, names]) => `
-              <li class="py-2 flex items-start justify-between gap-3 font-bold">
-                <span class="text-amber-300 shrink-0">${prog}</span>
-                <span class="text-cyan-300 text-xs sm:text-sm text-right">${names.join(', ')}</span>
-              </li>
-            `).join('') + `</ul>`;
+          : `<ul class="divide-y divide-cyan-900">` + entries.map(([prog, crewList]) => {
+              const crewItemsHtml = crewList.map(c => {
+                const rawHp = String(c.hp || '').trim();
+                const cleanDigits = rawHp.replace(/\D/g, '');
+                const waNumber = cleanDigits.startsWith('0') ? '62' + cleanDigits.slice(1) : cleanDigits;
+                const waHtml = waNumber
+                  ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-pink-400 hover:text-emerald-400 text-[11px] font-mono underline decoration-pink-500/40 hover:decoration-emerald-400 transition-colors" title="Chat WhatsApp ${c.name}"><i class="fa-brands fa-whatsapp text-emerald-400"></i><span>${rawHp}</span></a>`
+                  : `<span class="text-gray-500 text-[11px]">-</span>`;
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-2 pl-2 border-l-2 border-cyan-800/70">
+                    <span class="text-cyan-300 text-xs sm:text-sm font-bold">${c.name}</span>
+                    ${waHtml}
+                  </div>
+                `;
+              }).join('');
+
+              return `
+                <li class="py-2.5 flex flex-col gap-1.5">
+                  <div class="font-bold text-amber-300">${prog}</div>
+                  <div class="flex flex-col gap-1">${crewItemsHtml}</div>
+                </li>
+              `;
+            }).join('') + `</ul>`;
       } else if (type === 'PROGRAM_STATS') {
         titleEl.innerText = `>> DETAIL: PROGRAM SIARAN`;
+        closeCrewProfilePanel(true);
 
         const isNonProgramEntry = (text) => {
           const clean = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -4275,6 +4361,7 @@
             u === '-' ||
             /\bOFF\b/i.test(u) ||
             /\bCUTI\b/i.test(u) ||
+            /\b(SAKIT|IZIN)\b/i.test(u) ||
             /\b(MONITORING|MON)\b/i.test(u) ||
             /\bBAMS\b/i.test(u) ||
             /\b(MNT|MAINTENANCE)\b/i.test(u)
@@ -4315,7 +4402,8 @@
 
         html = sortedProgs.length === 0
           ? '<p class="text-gray-500">Tidak ada data program.</p>'
-          : `<ul class="divide-y divide-cyan-900">` + sortedProgs.map(p => {
+          : `<div class="mb-2 text-[11px] text-slate-400 italic"><i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i>Klik nama crew untuk melihat profil &amp; rincian tugas bulanan.</div>` +
+            `<ul class="divide-y divide-cyan-900">` + sortedProgs.map(p => {
               const sortedDates = Array.from(p.dates).sort((a, b) => {
                 const numA = parseInt(a.replace(/\D+/g, ''), 10);
                 const numB = parseInt(b.replace(/\D+/g, ''), 10);
@@ -4323,7 +4411,11 @@
                 return String(a).localeCompare(String(b));
               });
               const dateNote = sortedDates.length > 0 ? `TGL: ${sortedDates.join(', ')}` : 'TGL: -';
-              const crewNames = Array.from(p.crews).join(', ') || '-';
+
+              const crewButtonsHtml = Array.from(p.crews).map(name => {
+                const safeArg = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `<button type="button" onclick="openCrewProfileFromStats('${safeArg}', this)" class="prog-crew-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-cyan-950/80 hover:bg-pink-950/90 text-cyan-300 hover:text-pink-300 border border-cyan-800/80 hover:border-pink-500 text-[11px] font-semibold transition-all cursor-pointer">${name}</button>`;
+              }).join('') || '<span class="text-gray-500">-</span>';
 
               return `
                 <li class="py-2.5 min-w-0">
@@ -4334,7 +4426,7 @@
                     </div>
                     <span class="text-[11px] font-bold text-amber-300 shrink-0">TOTAL: ${p.count}X</span>
                   </div>
-                  <div class="text-xs text-cyan-300 mt-1 break-words leading-relaxed">${crewNames}</div>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">${crewButtonsHtml}</div>
                 </li>
               `;
             }).join('') + `</ul>`;            
@@ -4386,8 +4478,160 @@
       modal.classList.remove('hidden'); modal.classList.add('flex');
     }
 	
-    function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); document.getElementById('detail-modal').classList.remove('flex'); }
-    function openAddModal() {
+    let activeProfileCrewName = null;
+
+    function openCrewProfileFromStats(crewName, btnEl) {
+      const wrapper = document.getElementById('detail-modal-wrapper');
+      const mainPanel = document.getElementById('detail-modal-main');
+      const profilePanel = document.getElementById('crew-profile-panel');
+      const profileBody = document.getElementById('crew-profile-body');
+      if (!wrapper || !mainPanel || !profilePanel || !profileBody) return;
+
+      const targetUpper = String(crewName || '').trim().toUpperCase();
+      const crewObj = (Array.isArray(globalCrewData) ? globalCrewData : []).find(
+        c => String(c.nama || c.name || '').trim().toUpperCase() === targetUpper
+      );
+      if (!crewObj) return;
+
+      // Highlight chip nama crew yang sedang aktif di popup kiri
+      document.querySelectorAll('#modal-content .prog-crew-chip').forEach(el => {
+        el.classList.remove('bg-pink-600', 'text-white', 'border-pink-400', 'ring-1', 'ring-pink-400');
+      });
+      if (btnEl) {
+        btnEl.classList.add('bg-pink-600', 'text-white', 'border-pink-400', 'ring-1', 'ring-pink-400');
+      }
+
+      // Kumpulkan rincian program & tanggal selama sebulan untuk crew tersebut
+      const isNonProg = (text) => {
+        const clean = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const u = clean.toUpperCase();
+        return (
+          !u || u === '-' ||
+          /\bOFF\b/i.test(u) || /\bCUTI\b/i.test(u) ||
+          /\b(SAKIT|IZIN)\b/i.test(u) || /\b(MONITORING|MON)\b/i.test(u) ||
+          /\bBAMS\b/i.test(u) || /\b(MNT|MAINTENANCE)\b/i.test(u)
+        );
+      };
+
+      const taskMap = {};
+      let totalShiftCount = 0;
+
+      (Array.isArray(globalHeaders) ? globalHeaders : []).forEach(d => {
+        const rawVal = crewObj.schedule && crewObj.schedule[d];
+        const items = (typeof parsePrograms === 'function') ? parsePrograms(rawVal) : [rawVal];
+        const cleanDate = String(d || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+        (Array.isArray(items) ? items : [items]).forEach(item => {
+          const cleanProg = String(item || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          if (isNonProg(cleanProg)) return;
+
+          const key = cleanProg.toUpperCase();
+          if (!taskMap[key]) {
+            taskMap[key] = { name: cleanProg, dates: [] };
+          }
+          if (cleanDate) taskMap[key].dates.push(cleanDate);
+          totalShiftCount++;
+        });
+      });
+
+      const taskList = Object.values(taskMap).sort((a, b) => b.dates.length - a.dates.length);
+
+      const displayName = String(crewObj.nama || crewObj.name || crewName).trim();
+      const rawHp = String(crewObj.hp || '').trim();
+      const cleanDigits = rawHp.replace(/\D/g, '');
+      const waNumber = cleanDigits.startsWith('0') ? '62' + cleanDigits.slice(1) : cleanDigits;
+      const waHtml = waNumber
+        ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 text-xs font-mono underline decoration-emerald-500/50 transition-colors" title="Chat WhatsApp ${displayName}"><i class="fa-brands fa-whatsapp"></i><span>${rawHp}</span></a>`
+        : `<span class="text-slate-400 text-xs">Tidak ada nomor WA</span>`;
+
+      const tasksHtml = taskList.length === 0
+        ? `<p class="text-slate-400 text-xs italic">Belum ada jadwal program siaran pada bulan ini.</p>`
+        : `<div class="space-y-2">` + taskList.map((t, idx) => {
+            const dateBadges = t.dates.map(tgl =>
+              `<span class="crew-prof-date inline-block px-1.5 py-0.5 rounded-sm bg-cyan-950/90 border border-cyan-800/80 text-cyan-300 text-[10px] font-mono">Tgl ${tgl}</span>`
+            ).join('');
+            return `
+              <div class="crew-prof-card p-2.5 rounded-sm bg-gray-950/75 border border-cyan-900/70">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="crew-prof-prog font-bold text-green-400 text-xs">${idx + 1}. ${t.name}</span>
+                  <span class="text-[10px] font-bold text-amber-300 shrink-0">${t.dates.length}X</span>
+                </div>
+                <div class="flex flex-wrap gap-1 mt-1.5">${dateBadges}</div>
+              </div>
+            `;
+          }).join('') + `</div>`;
+
+      const wasAlreadyOpen = !profilePanel.classList.contains('hidden');
+
+      // Lebarkan wrapper agar popup kiri bergeser ke kiri dan memberi ruang popup kanan
+      wrapper.classList.remove('max-w-lg');
+      wrapper.classList.add('max-w-4xl');
+      mainPanel.classList.add('md:w-1/2');
+
+      profileBody.innerHTML = `
+        <div class="crew-prof-card p-3 rounded-sm bg-gray-950/80 border border-pink-500/40 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">NAMA CREW</div>
+            <div class="crew-prof-name text-sm md:text-base font-bold text-cyan-300 mt-0.5">${displayName}</div>
+            <div class="mt-1">${waHtml}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] uppercase text-slate-400">TOTAL TUGAS</div>
+            <div class="text-sm md:text-base font-bold text-pink-400 font-mono">${totalShiftCount}X</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">RINCIAN PROGRAM &amp; TANGGAL (BULAN INI)</div>
+          ${tasksHtml}
+        </div>
+      `;
+
+      if (!wasAlreadyOpen) {
+        // Pertama kali muncul: animasi Zoom-In pada popup kanan
+        profilePanel.classList.remove('hidden', 'crew-profile-zoom-in');
+        profilePanel.classList.add('flex');
+        void profilePanel.offsetWidth;
+        profilePanel.classList.add('crew-profile-zoom-in');
+      } else {
+        // Sudah terbuka & klik crew lain: hanya animasi Fade-In pada isi konten kanan
+        profileBody.classList.remove('crew-profile-fade-in');
+        void profileBody.offsetWidth;
+        profileBody.classList.add('crew-profile-fade-in');
+      }
+
+      activeProfileCrewName = displayName;
+    }
+
+    function closeCrewProfilePanel(skipAnimation = false) {
+      const wrapper = document.getElementById('detail-modal-wrapper');
+      const mainPanel = document.getElementById('detail-modal-main');
+      const profilePanel = document.getElementById('crew-profile-panel');
+      activeProfileCrewName = null;
+
+      document.querySelectorAll('#modal-content .prog-crew-chip').forEach(el => {
+        el.classList.remove('bg-pink-600', 'text-white', 'border-pink-400', 'ring-1', 'ring-pink-400');
+      });
+
+      if (profilePanel) {
+        profilePanel.classList.add('hidden');
+        profilePanel.classList.remove('flex', 'crew-profile-zoom-in');
+      }
+      if (mainPanel) {
+        mainPanel.classList.remove('md:w-1/2');
+      }
+      if (wrapper) {
+        wrapper.classList.remove('max-w-4xl');
+        wrapper.classList.add('max-w-lg');
+      }
+    }
+
+    function closeDetailModal() {
+      closeCrewProfilePanel(true);
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.getElementById('detail-modal').classList.remove('flex');
+    }
+    
+	function openAddModal() {
       if (currentSession.role !== 'admin') {
         showToast("AKSES DITOLAK: Hanya Master Admin yang dapat menambahkan crew baru.", "error");
         return;
@@ -4401,25 +4645,67 @@
     setBulanDanJamAktif();
     fetchData();
 
-    function showConfirmModal(message = "Apakah Anda yakin ingin menghapus data ini?") {
+    function showConfirmModal(optionsOrMessage = "Apakah Anda yakin ingin menghapus data ini?") {
       return new Promise((resolve) => {
+        const cfg = typeof optionsOrMessage === 'string'
+          ? {
+              message: optionsOrMessage,
+              title: null,
+              confirmText: null,
+              confirmClass: null,
+              variant: 'danger'
+            }
+          : Object.assign({
+              message: 'Apakah Anda yakin ingin menghapus data ini?',
+              title: null,
+              confirmText: null,
+              confirmClass: null,
+              variant: 'danger'
+            }, optionsOrMessage || {});
+
         const modal = document.getElementById('custom-confirm-modal');
         const msgEl = document.getElementById('confirm-modal-message');
         const btnYes = document.getElementById('confirm-modal-btn-yes');
         const btnCancel = document.getElementById('confirm-modal-btn-cancel');
 
         if (!modal || !btnYes || !btnCancel) {
-          resolve(confirm(message));
+          resolve(confirm(cfg.message));
           return;
         }
 
-        if (msgEl) msgEl.innerText = message;
+        const titleEl =
+          document.getElementById('confirm-modal-title') ||
+          Array.from(modal.querySelectorAll('h1, h2, h3, h4, div, span')).find(
+            el => el.children.length === 0 && /KONFIRMASI HAPUS DATA/i.test(el.textContent)
+          );
+
+        const prevTitle = titleEl ? titleEl.innerText : null;
+        const prevTitleClass = titleEl ? titleEl.className : null;
+        const prevBtnText = btnYes.innerText;
+        const prevBtnClass = btnYes.className;
+
+        if (msgEl) msgEl.innerText = cfg.message;
+        if (titleEl && cfg.title) {
+          titleEl.innerText = cfg.title;
+          if (cfg.variant === 'success') {
+            titleEl.className = titleEl.className.replace(/text-red-\d+/g, 'text-emerald-400');
+          }
+        }
+        if (cfg.confirmText) btnYes.innerText = cfg.confirmText;
+        if (cfg.confirmClass) btnYes.className = cfg.confirmClass;
+
         modal.classList.remove('hidden');
 
         const handleYes = () => { cleanup(); resolve(true); };
         const handleCancel = () => { cleanup(); resolve(false); };
         const cleanup = () => {
           modal.classList.add('hidden');
+          if (titleEl && prevTitle !== null) {
+            titleEl.innerText = prevTitle;
+            titleEl.className = prevTitleClass;
+          }
+          btnYes.innerText = prevBtnText;
+          btnYes.className = prevBtnClass;
           btnYes.removeEventListener('click', handleYes);
           btnCancel.removeEventListener('click', handleCancel);
         };
