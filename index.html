@@ -746,7 +746,7 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
       <div class="bg-[#0c1527] border border-cyan-900/80 p-3 rounded-sm flex flex-wrap items-center justify-between gap-2">
         <div class="relative flex-1 min-w-[200px]">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-cyan-500 text-xs"></i>
-          <input type="text" id="search-input" onkeyup="filterTable()" placeholder="CARI NAMA CREW..." class="w-full bg-gray-950 border border-cyan-800 pl-8 pr-3 py-1.5 text-xs text-cyan-300 rounded-sm uppercase focus:outline-none focus:border-cyan-400">
+          <input type="text" id="search-input" onkeyup="filterTable()" placeholder="CARI NAMA CREW / PROGRAM..." class="w-full bg-gray-950 border border-cyan-800 pl-8 pr-3 py-1.5 text-xs text-cyan-300 rounded-sm uppercase focus:outline-none focus:border-cyan-400">
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="scrollToTodayColumn()" class="px-3 py-1.5 bg-blue-950 hover:bg-blue-900 border border-blue-500 text-blue-300 rounded-sm text-xs font-bold uppercase"><i class="fa-solid fa-crosshairs mr-1"></i> HARI INI</button>
@@ -4113,8 +4113,26 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
     }
 
     function filterTable() {
-      const q = document.getElementById('search-input').value.toLowerCase();
-      document.querySelectorAll('.crew-row').forEach(r => r.style.display = r.cells[0].innerText.toLowerCase().includes(q) ? '' : 'none');
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      document.querySelectorAll('.crew-row').forEach(r => {
+        const nameText = (r.cells[0]?.innerText || '').toLowerCase();
+        let matchSchedule = false;
+
+        // Cek seluruh sel jadwal (kolom setelah Nama Crew & No HP/WA) + highlight sel yang cocok
+        Array.from(r.cells).forEach((cell, idx) => {
+          if (idx < 2) return;
+          const cellText = (cell.innerText || '').toLowerCase();
+          if (q && cellText.includes(q)) {
+            matchSchedule = true;
+            cell.classList.add('ring-2', 'ring-cyan-400', 'bg-cyan-950/60');
+          } else {
+            cell.classList.remove('ring-2', 'ring-cyan-400', 'bg-cyan-950/60');
+          }
+        });
+
+        const isMatch = !q || nameText.includes(q) || matchSchedule;
+        r.style.display = isMatch ? '' : 'none';
+      });
     }
 
     function showDetailModal(type) {
