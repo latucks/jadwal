@@ -2308,9 +2308,15 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
         });
       }
 
-      const safeStr = (str) => String(str || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeStr = (str) => String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
 
-      displayedData.forEach(item => {
+      window._mntRenderedItems = displayedData;
+
+      displayedData.forEach((item, idx) => {
         const statusUpper = String(item.status || 'ANTREAN').toUpperCase();
         let badgeHTML = '';
         if (statusUpper.includes('DIPERBAIKI') || statusUpper.includes('REPAIR') || statusUpper.includes('RUSAK')) {
@@ -2326,9 +2332,9 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
         const rowIdStr = String(item.sheetRow || '');
         let actionBtn = '';
         if (statusUpper === 'ANTREAN' || statusUpper === 'MONITORING') {
-          actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-400 text-blue-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">PROSES</button>`;
+          actionBtn = `<button onclick="toggleMntStatus('${safeStr(rowIdStr)}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 border border-blue-400 text-blue-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">PROSES</button>`;
         } else if (statusUpper === 'SEDANG DIPERBAIKI') {
-          actionBtn = `<button onclick="toggleMntStatus('${rowIdStr}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-yellow-950 hover:bg-yellow-900 border border-yellow-400 text-yellow-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">SELESAIKAN</button>`;
+          actionBtn = `<button onclick="toggleMntStatus('${safeStr(rowIdStr)}', '${safeStr(item.status)}')" class="px-2.5 py-1 bg-yellow-950 hover:bg-yellow-900 border border-yellow-400 text-yellow-300 text-[10px] rounded-sm font-bold font-mono uppercase transition-colors">SELESAIKAN</button>`;
         } else {
           actionBtn = `<span class="text-emerald-400 font-bold font-mono text-[10px] uppercase tracking-wider">&gt;&gt; RESOLVED</span>`;
         }
@@ -2336,8 +2342,8 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
         let controlBtns = '';
         if (isAdmin || isCrew) {
           controlBtns = `
-            <button onclick="openEditMntModal('${rowIdStr}', '${safeStr(item.namaAlat)}', '${safeStr(item.lokasi)}', '${safeStr(item.kendala)}', '${safeStr(item.teknisi)}')" class="px-2 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-cyan-300 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Edit"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteMntReport('${rowIdStr}', '${safeStr(item.namaAlat)}')" class="px-2 py-1 bg-red-950 hover:bg-red-900 border border-red-500 text-red-400 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="openEditMntByIndex(${idx})" class="px-2 py-1 bg-cyan-950 hover:bg-cyan-900 border border-cyan-400 text-cyan-300 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteMntReport('${safeStr(rowIdStr)}', '${safeStr(item.namaAlat)}')" class="px-2 py-1 bg-red-950 hover:bg-red-900 border border-red-500 text-red-400 text-[10px] rounded-sm font-bold uppercase transition-colors" title="Hapus"><i class="fa-solid fa-trash"></i></button>
             ${actionBtn}
           `;
         }
@@ -2358,6 +2364,18 @@ body.theme-corporate #crew-profile-panel .crew-prof-date,
 
       if (typeof updateMntCounters === 'function') updateMntCounters();
       attachMntResize();
+    }
+
+    function openEditMntByIndex(idx) {
+      const item = (window._mntRenderedItems || [])[idx];
+      if (!item) return;
+      openEditMntModal(
+        String(item.sheetRow || ''),
+        item.namaAlat || '',
+        item.lokasi || '',
+        item.kendala || '',
+        item.teknisi || ''
+      );
     }
     	
 	function updateMntCounters() {
